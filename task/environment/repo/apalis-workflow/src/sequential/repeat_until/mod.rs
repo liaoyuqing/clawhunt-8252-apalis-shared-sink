@@ -1,0 +1,312 @@
+use std::fmt::Display;
+use std::marker::PhantomData;
+use std::num::ParseIntError;
+use std::str::FromStr;
+use std::task::Context;
+
+use apalis_core::backend::codec::Codec;
+use apalis_core::backend::{BackendConfig, TaskSinkError, WireFormatBackend};
+use apalis_core::error::BoxDynError;
+use apalis_core::task::builder::TaskBuilder;
+use apalis_core::task::metadata::{Metadata, MetadataError, MetadataStore};
+use apalis_core::task::task_fn::{TaskFn, task_fn};
+use apalis_core::task::task_id::{GenerateId, TaskId};
+use apalis_core::{backend::Backend, task::Task};
+use futures_util::future::BoxFuture;
+use futures_util::{FutureExt, Sink, SinkExt};
+use serde::{Deserialize, Serialize};
+use serde_json::to_value;
+use tower::Service;
+
+use crate::sequential::router::WorkflowRouter;
+use crate::sequential::{GoTo, Layer, Stack, Step, StepContext, StepResponse, WorkflowContext};
+use crate::{SteppedFlow, SteppedService};
+
+/// A layer that represents a `repeat_until` step in the workflow.
+#[derive(Clone, Debug)]
+pub struct RepeatUntil<F, Input, Output> {
+    repeater: F,
+    _marker: PhantomData<(Input, Output)>,
+}
+
+impl<F, Input, Output, S> Layer<S> for RepeatUntil<F, Input, Output>
+where
+    F: Clone,
+{
+    type Step = RepeatUntilStep<S, F, Input, Output>;
+
+    fn layer(&self, step: S) -> Self::Step {
+        RepeatUntilStep {
+            inner: step,
+            repeater: self.repeater.clone(),
+            _marker: std::marker::PhantomData,
+        }
+    }
+}
+impl<Start, L, Input, B: Backend> SteppedFlow<Start, Input, B, L> {
+    /// Folds over a collection of items in the workflow.
+    #[allow(clippy::type_complexity)]
+    pub fn repeat_until<F, Output, FnArgs>(
+        self,
+        repeater: F,
+    ) -> SteppedFlow<Start, Output, B, Stack<RepeatUntil<TaskFn<F, Input, FnArgs>, Input, Output>, L>>
+    where
+        TaskFn<F, Input, FnArgs>: Service<Task<Input>, Response = Option<Output>>,
+    {
+        self.add_step(RepeatUntil {
+            repeater: task_fn(repeater),
+            _marker: PhantomData::<(Input, Output)>,
+        })
+    }
+}
+
+/// The step implementation for the `repeat_until` layer.
+#[derive(Clone, Debug)]
+pub struct RepeatUntilStep<S, R, Input, Output> {
+    inner: S,
+    repeater: R,
+    _marker: PhantomData<(Input, Output)>,
+}
+
+/// The service that handles the `repeat_until` logic
+#[derive(Debug)]
+pub struct RepeatUntilService<F, B, Input, Output> {
+    repeater: F,
+    _marker: std::marker::PhantomData<(B, Input, Output)>,
+}
+
+impl<F, B, Input, Output> Clone for RepeatUntilService<F, B, Input, Output>
+where
+    F: Clone,
+{
+    fn clone(&self) -> Self {
+        Self {
+            repeater: self.repeater.clone(),
+            _marker: std::marker::PhantomData,
+        }
+    }
+}
+
+impl<F, Res, B, Input, CodecError, Err> Service<Task<B::Compact>>
+    for RepeatUntilService<F, B, Input, Res>
+where
+    F: Service<Task<Input>, Response = Option<Res>> + Send + 'static + Clone,
+    B: Backend<Error = Err>
+        + WireFormatBackend
+        + BackendConfig
+        + Send
+        + Sync
+        + Clone
+        + Sink<Task<B::Compact>, Error = Err>
+        + Unpin
+        + 'static,
+    B::Codec: Codec<Input, Error = CodecError, Compact = B::Compact>
+        + Codec<Res, Error = CodecError, Compact = B::Compact>
+        + Codec<Option<Res>, Error = CodecError, Compact = B::Compact>
+        + Send
+        + Sync
+        + Clone
+        + 'static,
+    B::Id: GenerateId + Send + Sync + Display + FromStr + 'static,
+    Err: std::error::Error + Send + Sync + 'static,
+    CodecError: std::error::Error + Send + Sync + 'static,
+    F::Error: Into<BoxDynError> + Send + 'static,
+    F::Future: Send + 'static,
+    B::Compact: Send + 'static,
+    Input: Send + 'static, // We don't need Clone because decoding just needs a reference
+    Res: Send + Serialize + 'static,
+{
+    type Response = GoTo<StepResponse>;
+    type Error = BoxDynError;
+    type Future = BoxFuture<'static, Result<Self::Response, Self::Error>>;
+
+    fn poll_ready(&mut self, cx: &mut Context<'_>) -> std::task::Poll<Result<(), Self::Error>> {
+        self.repeater.poll_ready(cx).map_err(|e| e.into())
+    }
+
+    fn call(&mut self, task: Task<B::Compact>) -> Self::Future {
+        let state: RepeaterState = Metadata::extract(task.metadata()).unwrap_or_default();
+        let mut ctx =
+            task.data().get::<StepContext<B>>().cloned().expect(
+                "StepContext missing, Did you call the repeater outside of a workflow step?",
+            );
+        let mut repeater = self.repeater.clone();
+        let codec = ctx.backend.codec().clone();
+
+        (async move {
+            let mut compact = None;
+            let decoded: Input = B::Codec::decode(&codec, &task.args)?;
+            let prev_task_id = task.task_id().cloned();
+            let repeat_task = task.map_args(|c| {
+                compact = Some(c);
+                decoded
+            });
+            let response = repeater.call(repeat_task).await.map_err(|e| e.into())?;
+            Ok(match response {
+                Some(res) if ctx.has_next => {
+                    let task_id = B::Id::generate();
+                    let next_step = TaskBuilder::new(B::Codec::encode(&codec, &res)?)
+                        .task_id(task_id.clone())
+                        .metadata(&WorkflowContext {
+                            step_index: ctx.current_step + 1,
+                        })
+                        .build();
+                    ctx.backend
+                        .send(next_step)
+                        .await
+                        .map_err(TaskSinkError::PushError)?;
+                    GoTo::Next(StepResponse {
+                        result: to_value(&res)?,
+                        next_task_id: Some(task_id),
+                    })
+                }
+                Some(res) => GoTo::Break(StepResponse {
+                    result: to_value(&res)?,
+                    next_task_id: None,
+                }),
+                None => {
+                    let task_id = B::Id::generate();
+                    let next_step =
+                        TaskBuilder::new(compact.take().expect("Compact args should be set"))
+                            .task_id(task_id.clone())
+                            .metadata(&WorkflowContext {
+                                step_index: ctx.current_step,
+                            })
+                            .metadata(&RepeaterState {
+                                iterations: state.iterations + 1,
+                                prev_task_id,
+                            })
+                            .build();
+                    ctx.backend
+                        .send(next_step)
+                        .await
+                        .map_err(TaskSinkError::PushError)?;
+                    GoTo::Break(StepResponse {
+                        result: to_value(&None::<Res>)?,
+                        next_task_id: Some(task_id),
+                    })
+                }
+            })
+        }
+        .boxed()) as _
+    }
+}
+
+/// The state of the repeat operation
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
+pub struct RepeaterState {
+    iterations: usize,
+    prev_task_id: Option<TaskId>,
+}
+
+impl RepeaterState {
+    /// Get the number of iterations completed so far.
+    #[must_use]
+    pub fn iterations(&self) -> usize {
+        self.iterations
+    }
+
+    /// Get the previous task id.
+    #[must_use]
+    pub fn previous_task_id(&self) -> Option<&TaskId> {
+        self.prev_task_id.as_ref()
+    }
+}
+
+/// An error representing an invalid [`RepeaterState`]
+#[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
+pub enum RepeaterStateError {
+    /// Missing iterations key
+    #[error("the data for key {REPEATER_ITERATIONS_KEY} is missing")]
+    MissingIterations,
+
+    /// Could not parse iterations
+    #[error("could not parse key {REPEATER_ITERATIONS_KEY}")]
+    ParseIterations(#[from] ParseIntError),
+
+    /// Could not parse a task id
+    #[error("could not parse key {REPEATER_PREV_TASK_ID_KEY}")]
+    ParseTaskId,
+
+    /// Duplicate entry
+    #[error("Duplicate entry: {0}")]
+    DuplicateEntry(#[from] MetadataError),
+}
+
+const REPEATER_ITERATIONS_KEY: &str = "apalis_workflow.repeater.iterations";
+const REPEATER_PREV_TASK_ID_KEY: &str = "apalis_workflow.repeater.prev_task_id";
+
+impl Metadata for RepeaterState {
+    type Error = RepeaterStateError;
+
+    fn extract(map: &MetadataStore) -> Result<Self, Self::Error> {
+        let iterations = map
+            .get(REPEATER_ITERATIONS_KEY)
+            .map(|s| s.parse::<usize>())
+            .transpose()?
+            .unwrap_or(0);
+
+        let prev_task_id = map
+            .get(REPEATER_PREV_TASK_ID_KEY)
+            .map(|value| TaskId::from_str(value).map_err(|_| RepeaterStateError::ParseTaskId))
+            .transpose()?;
+
+        Ok(Self {
+            iterations,
+            prev_task_id,
+        })
+    }
+
+    fn inject(&self, map: &mut MetadataStore) -> Result<(), RepeaterStateError> {
+        map.insert(REPEATER_ITERATIONS_KEY, self.iterations.to_string())?;
+
+        if let Some(task_id) = &self.prev_task_id {
+            map.insert(REPEATER_PREV_TASK_ID_KEY, task_id.to_string())?;
+        }
+        Ok(())
+    }
+}
+
+impl<B, F, Input, Res, S, Err, CodecError> Step<Input, B> for RepeatUntilStep<S, F, Input, Res>
+where
+    F: Service<Task<Input>, Response = Option<Res>> + Send + Sync + 'static + Clone,
+    B: Backend<Error = Err>
+        + Send
+        + Sync
+        + Clone
+        + Sink<Task<B::Compact>, Error = Err>
+        + Unpin
+        + WireFormatBackend
+        + BackendConfig
+        + 'static,
+    B::Codec: Codec<Input, Error = CodecError, Compact = B::Compact>
+        + Codec<Res, Error = CodecError, Compact = B::Compact>
+        + Codec<Option<Res>, Error = CodecError, Compact = B::Compact>
+        + Send
+        + Sync
+        + Clone
+        + 'static,
+    B::Id: GenerateId + Send + 'static,
+    Err: std::error::Error + Send + Sync + 'static,
+    CodecError: std::error::Error + Send + Sync + 'static,
+    F::Error: Into<BoxDynError> + Send + 'static,
+    F::Future: Send + 'static,
+    B::Compact: Send + 'static,
+    Input: Send + Sync + 'static, // We don't need Clone because decoding just needs a reference
+    Res: Serialize + Send + Sync + 'static,
+    S: Step<Input, B> + Send + 'static,
+    B::Id: FromStr + Display + Sync,
+{
+    type Response = Res;
+    type Error = F::Error;
+    fn register(&mut self, ctx: &mut WorkflowRouter<B>) -> Result<(), BoxDynError> {
+        let svc = SteppedService::new(RepeatUntilService {
+            repeater: self.repeater.clone(),
+            _marker: PhantomData::<(B, Input, Res)>,
+        });
+        let count = ctx.steps.len();
+        ctx.steps.insert(count, svc);
+        self.inner.register(ctx)
+    }
+}

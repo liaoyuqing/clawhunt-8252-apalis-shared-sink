@@ -1,0 +1,101 @@
+//! Run with
+//!
+//! ```not_rust
+//! cd examples && cargo run -p prometheus-example
+//! ```
+use anyhow::Result;
+use apalis::layers::prometheus::PrometheusLayer;
+use apalis::prelude::*;
+use apalis_file_storage::JsonStorage;
+use axum::{
+    extract::Form,
+    http::StatusCode,
+    response::{Html, IntoResponse},
+    routing::get,
+    Extension, Router,
+};
+use futures::future::ready;
+use metrics_exporter_prometheus::{Matcher, PrometheusBuilder, PrometheusHandle};
+use serde::{de::DeserializeOwned, Serialize};
+use std::{fmt::Debug, net::SocketAddr};
+use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
+
+use email_service::{send_email, Email, FORM_HTML};
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    tracing_subscriber::registry()
+        .with(tracing_subscriber::EnvFilter::new(
+            std::env::var("RUST_LOG").unwrap_or_else(|_| "debug".into()),
+        ))
+        .with(tracing_subscriber::fmt::layer())
+        .init();
+    let backend = JsonStorage::new_temp().unwrap();
+    // build our application with some routes
+    let recorder_handle = setup_metrics_recorder();
+    let app = Router::new()
+        .route("/", get(show_form).post(add_new_job::<Email>))
+        .layer(Extension(backend.clone()))
+        .route("/metrics", get(move || ready(recorder_handle.render())));
+
+    let addr = SocketAddr::from(([127, 0, 0, 1], 3000));
+    let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
+    tracing::debug!("listening on {}", addr);
+    let http = async {
+        axum::serve(listener, app)
+            .await
+            .map_err(|e| std::io::Error::new(std::io::ErrorKind::BrokenPipe, e))
+    };
+    let worker = async {
+        WorkerBuilder::new("tasty-banana")
+            .backend(backend)
+            .layer(PrometheusLayer::default())
+            .build(send_email)
+            .run()
+            .await
+            .expect("Worker failed");
+        Ok(())
+    };
+    let _res = futures::future::try_join(worker, http)
+        .await
+        .expect("Could not start services");
+    Ok(())
+}
+
+fn setup_metrics_recorder() -> PrometheusHandle {
+    const EXPONENTIAL_SECONDS: &[f64] = &[
+        0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0,
+    ];
+
+    PrometheusBuilder::new()
+        .set_buckets_for_metric(Matcher::Prefix("request".to_owned()), EXPONENTIAL_SECONDS)
+        .expect("Could not setup Prometheus")
+        .install_recorder()
+        .expect("Could not install Prometheus recorder")
+}
+
+async fn show_form() -> Html<&'static str> {
+    Html(FORM_HTML)
+}
+
+async fn add_new_job<T>(
+    Extension(mut storage): Extension<JsonStorage<T>>,
+    Form(input): Form<T>,
+) -> impl IntoResponse
+where
+    T: 'static + Debug + Serialize + DeserializeOwned + Unpin + Send + Sync,
+{
+    let new_job = storage.push(input).await;
+
+    match new_job {
+        Ok(ctx) => (
+            StatusCode::CREATED,
+            format!("Job [{ctx:?}] was successfully added"),
+        ),
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            format!("An Error occurred {e}"),
+        ),
+    }
+    .into_response()
+}

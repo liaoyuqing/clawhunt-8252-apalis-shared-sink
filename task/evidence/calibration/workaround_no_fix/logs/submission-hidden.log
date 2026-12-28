@@ -1,0 +1,107 @@
+
+running 16 tests
+test close_delivers_task_buffered_during_contention ... FAILED
+test close_delivers_task_without_contention ... ok
+test close_drains_multiple_buffered_tasks_in_fifo_order ... FAILED
+test close_preserves_buffer_while_backend_is_pending ... FAILED
+test close_propagates_buffer_drain_error ... FAILED
+test close_propagates_inner_start_send_error ... FAILED
+test close_retains_buffered_tasks_while_backend_pending ... FAILED
+test empty_flush_and_close_do_not_require_backend_readiness ... ok
+test flush_delivers_task_buffered_during_contention ... FAILED
+test flush_delivers_task_without_contention ... ok
+test flush_drains_multiple_buffered_tasks_in_fifo_order ... FAILED
+test flush_preserves_buffer_while_backend_is_pending ... FAILED
+test flush_propagates_buffer_drain_error ... FAILED
+test flush_propagates_inner_start_send_error ... FAILED
+test flush_retains_buffered_tasks_while_backend_pending ... FAILED
+test poll_ready_flushes_previously_buffered_task ... ok
+
+failures:
+
+---- close_delivers_task_buffered_during_contention stdout ----
+
+thread 'close_delivers_task_buffered_during_contention' panicked at apalis-core/tests/zz_hidden_shared_sink.rs:209:18:
+accepted task was not delivered: Ready(None)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- close_drains_multiple_buffered_tasks_in_fifo_order stdout ----
+
+thread 'close_drains_multiple_buffered_tasks_in_fifo_order' panicked at apalis-core/tests/zz_hidden_shared_sink.rs:361:5:
+assertion `left == right` failed: buffered tasks must be delivered exactly once, in FIFO order
+  left: []
+ right: [9, 10, 1002]
+
+---- close_preserves_buffer_while_backend_is_pending stdout ----
+
+thread 'close_preserves_buffer_while_backend_is_pending' panicked at apalis-core/tests/zz_hidden_shared_sink.rs:186:9:
+assertion failed: result.is_pending()
+
+---- close_propagates_buffer_drain_error stdout ----
+
+thread 'close_propagates_buffer_drain_error' panicked at apalis-core/tests/zz_hidden_shared_sink.rs:200:9:
+assertion failed: matches!(result, Poll::Ready(Err(_)))
+
+---- close_propagates_inner_start_send_error stdout ----
+
+thread 'close_propagates_inner_start_send_error' panicked at apalis-core/tests/zz_hidden_shared_sink.rs:479:5:
+flush/close must propagate an inner start_send error
+
+---- close_retains_buffered_tasks_while_backend_pending stdout ----
+
+thread 'close_retains_buffered_tasks_while_backend_pending' panicked at apalis-core/tests/zz_hidden_shared_sink.rs:340:9:
+flush/close must stay pending while the inner sink is not ready
+
+---- flush_delivers_task_buffered_during_contention stdout ----
+
+thread 'flush_delivers_task_buffered_during_contention' panicked at apalis-core/tests/zz_hidden_shared_sink.rs:209:18:
+accepted task was not delivered: Ready(None)
+
+---- flush_drains_multiple_buffered_tasks_in_fifo_order stdout ----
+
+thread 'flush_drains_multiple_buffered_tasks_in_fifo_order' panicked at apalis-core/tests/zz_hidden_shared_sink.rs:361:5:
+assertion `left == right` failed: buffered tasks must be delivered exactly once, in FIFO order
+  left: []
+ right: [7, 8, 1001]
+
+---- flush_preserves_buffer_while_backend_is_pending stdout ----
+
+thread 'flush_preserves_buffer_while_backend_is_pending' panicked at apalis-core/tests/zz_hidden_shared_sink.rs:186:9:
+assertion failed: result.is_pending()
+
+---- flush_propagates_buffer_drain_error stdout ----
+
+thread 'flush_propagates_buffer_drain_error' panicked at apalis-core/tests/zz_hidden_shared_sink.rs:200:9:
+assertion failed: matches!(result, Poll::Ready(Err(_)))
+
+---- flush_propagates_inner_start_send_error stdout ----
+
+thread 'flush_propagates_inner_start_send_error' panicked at apalis-core/tests/zz_hidden_shared_sink.rs:479:5:
+flush/close must propagate an inner start_send error
+
+---- flush_retains_buffered_tasks_while_backend_pending stdout ----
+
+thread 'flush_retains_buffered_tasks_while_backend_pending' panicked at apalis-core/tests/zz_hidden_shared_sink.rs:340:9:
+flush/close must stay pending while the inner sink is not ready
+
+
+failures:
+    close_delivers_task_buffered_during_contention
+    close_drains_multiple_buffered_tasks_in_fifo_order
+    close_preserves_buffer_while_backend_is_pending
+    close_propagates_buffer_drain_error
+    close_propagates_inner_start_send_error
+    close_retains_buffered_tasks_while_backend_pending
+    flush_delivers_task_buffered_during_contention
+    flush_drains_multiple_buffered_tasks_in_fifo_order
+    flush_preserves_buffer_while_backend_is_pending
+    flush_propagates_buffer_drain_error
+    flush_propagates_inner_start_send_error
+    flush_retains_buffered_tasks_while_backend_pending
+
+test result: FAILED. 4 passed; 12 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Compiling apalis-core v1.0.0 (/work/apalis-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.07s
+     Running tests/zz_hidden_shared_sink.rs (/target/debug/deps/zz_hidden_shared_sink-ea244632e857260f)
+error: test failed, to rerun pass `-p apalis-core --test zz_hidden_shared_sink`

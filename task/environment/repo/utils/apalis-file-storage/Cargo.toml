@@ -1,0 +1,45 @@
+[package]
+name = "apalis-file-storage"
+version = "1.0.0"
+rust-version.workspace = true
+edition.workspace = true
+repository.workspace = true
+authors = ["Njuguna Mureithi <mureithinjuguna@gmail.com>"]
+license = "MIT"
+description = "A file-based backend for apalis that supports json and csv"
+publish = true
+documentation = "https://docs.rs/apalis-file-storage"
+keywords = ["apalis", "file", "storage", "backend", "rust"]
+categories = ["database", "filesystem", "asynchronous", "data-structures"]
+
+[lib]
+
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+apalis-core = { path = "../../apalis-core", version = "1.0.0", default-features = false, features = [
+    "sleep",
+    "serde",
+] }
+serde_json = "1"
+futures-channel = { version = "0.3.34", features = [
+    "sink",
+    "std",
+], default-features = false }
+futures-sink = { version = "0.3.34", default-features = false }
+futures-util = { version = "0.3.34", features = [
+    "sink",
+    "async-await",
+    "async-await-macro",
+    "std",
+], default-features = false }
+futures-core = { version = "0.3.34", default-features = false }
+apalis-codec = { path = "../apalis-codec", version = "1.0.0", default-features = false, features = [
+    "json",
+] }
+tempfile = "3.27.0"
+thiserror = "2"
+fd-lock = "4.0.4"
+
+[dev-dependencies]
+tokio = { version = "1.53.2", features = ["full"] }
+apalis-workflow = { path = "../../apalis-workflow" }

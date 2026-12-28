@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.grade_cache/
+.grade_tmp/
+task/**/target/
+.DS_Store

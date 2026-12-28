@@ -1,0 +1,22 @@
+[package]
+name = "retries-example"
+version = "0.1.0"
+license = "MIT"
+edition.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+anyhow = "1"
+apalis = { path = "../../apalis", features = ["retry", "limit"] }
+serde = "1"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+
+tokio = { version = "1", features = ["full"] }
+email-service = { path = "../email-service" }
+
+[dependencies.tracing]
+default-features = false
+version = "0.1"
+
+

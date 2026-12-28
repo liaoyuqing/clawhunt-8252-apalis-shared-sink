@@ -1,0 +1,24 @@
+
+running 16 tests
+test close_delivers_task_buffered_during_contention ... ok
+test close_delivers_task_without_contention ... ok
+test close_drains_multiple_buffered_tasks_in_fifo_order ... ok
+test close_preserves_buffer_while_backend_is_pending ... ok
+test close_propagates_buffer_drain_error ... ok
+test close_propagates_inner_start_send_error ... ok
+test close_retains_buffered_tasks_while_backend_pending ... ok
+test empty_flush_and_close_do_not_require_backend_readiness ... ok
+test flush_delivers_task_buffered_during_contention ... ok
+test flush_delivers_task_without_contention ... ok
+test flush_drains_multiple_buffered_tasks_in_fifo_order ... ok
+test flush_preserves_buffer_while_backend_is_pending ... ok
+test flush_propagates_buffer_drain_error ... ok
+test flush_propagates_inner_start_send_error ... ok
+test flush_retains_buffered_tasks_while_backend_pending ... ok
+test poll_ready_flushes_previously_buffered_task ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Compiling apalis-core v1.0.0 (/work/apalis-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.38s
+     Running tests/zz_hidden_shared_sink.rs (/target/debug/deps/zz_hidden_shared_sink-ea244632e857260f)

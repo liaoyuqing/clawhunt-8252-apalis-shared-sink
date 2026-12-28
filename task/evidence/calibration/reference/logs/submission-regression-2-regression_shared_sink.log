@@ -1,0 +1,16 @@
+
+running 9 tests
+test close_delivers_task_buffered_during_contention ... ok
+test close_delivers_task_without_contention ... ok
+test close_preserves_buffer_while_backend_is_pending ... ok
+test close_propagates_buffer_drain_error ... ok
+test empty_flush_and_close_do_not_require_backend_readiness ... ok
+test flush_delivers_task_buffered_during_contention ... ok
+test flush_delivers_task_without_contention ... ok
+test flush_preserves_buffer_while_backend_is_pending ... ok
+test flush_propagates_buffer_drain_error ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.37s
+     Running tests/regression_shared_sink.rs (/target/debug/deps/regression_shared_sink-910e4ebac22bda07)

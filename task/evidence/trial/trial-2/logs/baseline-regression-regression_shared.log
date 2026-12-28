@@ -1,0 +1,81 @@
+
+running 10 tests
+test close_delivers_buffered_tasks_in_order ... FAILED
+test close_propagates_inner_poll_ready_error ... FAILED
+test empty_flush_and_close_do_not_require_inner_readiness ... ok
+test flush_after_contention_delivers_each_task_exactly_once ... FAILED
+test flush_delivers_task_buffered_under_contention ... FAILED
+test flush_is_pending_while_another_handle_holds_the_backend ... FAILED
+test flush_propagates_inner_poll_ready_error_and_keeps_task ... FAILED
+test flush_propagates_inner_start_send_error ... FAILED
+test flush_waits_for_inner_readiness_without_dropping_task ... FAILED
+test poll_ready_still_drains_buffered_tasks ... ok
+
+failures:
+
+---- close_delivers_buffered_tasks_in_order stdout ----
+
+thread 'close_delivers_buffered_tasks_in_order' panicked at apalis-core/tests/regression_shared.rs:277:5:
+assertion `left == right` failed
+  left: []
+ right: [1, 2, 3]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- close_propagates_inner_poll_ready_error stdout ----
+
+thread 'close_propagates_inner_poll_ready_error' panicked at apalis-core/tests/regression_shared.rs:407:18:
+expected the inner poll_ready error, got Ready(Ok(()))
+
+---- flush_after_contention_delivers_each_task_exactly_once stdout ----
+
+thread 'flush_after_contention_delivers_each_task_exactly_once' panicked at apalis-core/tests/regression_shared.rs:479:5:
+assertion `left == right` failed
+  left: []
+ right: [71, 72]
+
+---- flush_delivers_task_buffered_under_contention stdout ----
+
+thread 'flush_delivers_task_buffered_under_contention' panicked at apalis-core/tests/regression_shared.rs:255:5:
+assertion `left == right` failed
+  left: []
+ right: [7]
+
+---- flush_is_pending_while_another_handle_holds_the_backend stdout ----
+
+thread 'flush_is_pending_while_another_handle_holds_the_backend' panicked at apalis-core/tests/regression_shared.rs:336:5:
+assertion `left == right` failed
+  left: []
+ right: [51]
+
+---- flush_propagates_inner_poll_ready_error_and_keeps_task stdout ----
+
+thread 'flush_propagates_inner_poll_ready_error_and_keeps_task' panicked at apalis-core/tests/regression_shared.rs:360:18:
+expected the inner poll_ready error, got Ready(Ok(()))
+
+---- flush_propagates_inner_start_send_error stdout ----
+
+thread 'flush_propagates_inner_start_send_error' panicked at apalis-core/tests/regression_shared.rs:388:18:
+expected the inner start_send error, got Ready(Ok(()))
+
+---- flush_waits_for_inner_readiness_without_dropping_task stdout ----
+
+thread 'flush_waits_for_inner_readiness_without_dropping_task' panicked at apalis-core/tests/regression_shared.rs:295:5:
+flush must wait for the inner sink instead of reporting success
+
+
+failures:
+    close_delivers_buffered_tasks_in_order
+    close_propagates_inner_poll_ready_error
+    flush_after_contention_delivers_each_task_exactly_once
+    flush_delivers_task_buffered_under_contention
+    flush_is_pending_while_another_handle_holds_the_backend
+    flush_propagates_inner_poll_ready_error_and_keeps_task
+    flush_propagates_inner_start_send_error
+    flush_waits_for_inner_readiness_without_dropping_task
+
+test result: FAILED. 2 passed; 8 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Compiling apalis-core v1.0.0 (/work/apalis-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.46s
+     Running tests/regression_shared.rs (/target/debug/deps/regression_shared-bccc4a0e530f005d)
+error: test failed, to rerun pass `-p apalis-core --test regression_shared`

@@ -1,0 +1,27 @@
+component,version_or_commit,license,source_url,used_in,notes
+apalis workspace (upstream snapshot),commit 9179240cc8daf300bf2652a17e40e98b2bb624f4 (v1.0.0+1),MIT,https://github.com/apalis-dev/apalis,"environment/repo/ (baseline task workspace, 1.15 MB, includes LICENSE and Cargo.lock)","Unmodified upstream tree; buggy parent of the real fix. MIT permits use, modification, redistribution and AI training/evaluation."
+apalis upstream fix (PR #798),commit 885ff132e72e93e72fe1cc435e74e60f72c6b153,MIT,https://github.com/apalis-dev/apalis/commit/885ff132e72e93e72fe1cc435e74e60f72c6b153,solution/fix.patch (unmodified source diff); solution/regression_shared_sink.rs and tests/hidden_shared_sink.rs first 9 tests (upstream tests/shared_sink.rs),Real historical fix by upstream maintainers; attribution and license retained.
+Clawhunt 8252 task wrapper,1.0.0,MIT,this repository,"task.toml, instruction.md, environment/Dockerfile, tests/test.sh, tools/*, rubric.md, blocking.md, evidence/*","Original work by Northwind Delivery; AI training, evaluation, modification and redistribution permitted."
+7 extra hidden tests,1.0.0,MIT,this repository (tests/hidden_shared_sink.rs),tests/hidden_shared_sink.rs (appended after the upstream tests),"Original tests covering FIFO order, Pending retention, varied values, poll_ready drain preservation and inner start_send error propagation from flush/close."
+Reference ROOT_CAUSE.md and calibration overlays,1.0.0,MIT,this repository,"solution/ROOT_CAUSE.md, samples/*, mutants/*",Original work; mutants derived from the MIT upstream fix.
+rust:1.90-bookworm image,digest sha256:3914072ca0c3b8aad871db9169a651ccfce30cf58303e5d6f2db16d1d8a7e58f,"MIT/Apache-2.0 (Rust), Debian package licenses",https://hub.docker.com/_/rust,environment/Dockerfile base image,"Official image; pulled, not redistributed inside this repository."
+Rust toolchain (in image),1.90.0 (2025-07-30),MIT OR Apache-2.0,https://www.rust-lang.org/,builds and runs all tests,Toolchain only.
+futures-util,0.3.34,MIT OR Apache-2.0,https://crates.io/crates/futures-util,apalis-core dependency (Cargo.lock),Transitive license texts are shipped by the crate; not vendored.
+futures-core,0.3.34,MIT OR Apache-2.0,https://crates.io/crates/futures-core,apalis-core dependency,Same as above.
+futures-channel,0.3.34,MIT OR Apache-2.0,https://crates.io/crates/futures-channel,apalis-core dependency; used by hidden tests,Same as above.
+futures-sink,0.3.34,MIT OR Apache-2.0,https://crates.io/crates/futures-sink,apalis-core dependency,Same as above.
+futures-timer,3.0.4,MIT OR Apache-2.0,https://crates.io/crates/futures-timer,apalis-core optional sleep feature,Same as above.
+tower-service / tower-layer,0.3.3 / 0.3.3,MIT,https://crates.io/crates/tower-service,apalis-core dependencies,Same as above.
+pin-project,1.1.13,Apache-2.0 OR MIT,https://crates.io/crates/pin-project,apalis-core dependency,Same as above.
+thiserror,2.0.21,MIT OR Apache-2.0,https://crates.io/crates/thiserror,apalis-core dependency,Same as above.
+rand,0.10.3,MIT OR Apache-2.0,https://crates.io/crates/rand,apalis-core dependency,Same as above.
+tracing,0.1.44,MIT,https://crates.io/crates/tracing,apalis-core dependency,Same as above.
+ulid,3.0.0,MIT,https://crates.io/crates/ulid,apalis-core optional dependency,Same as above.
+uuid,1.28.0,Apache-2.0 OR MIT,https://crates.io/crates/uuid,apalis-core optional dependency,Same as above.
+dashmap,6.2.1,MIT,https://crates.io/crates/dashmap,apalis-core optional shared/task-context feature,Same as above.
+serde,1.0.229,MIT OR Apache-2.0,https://crates.io/crates/serde,apalis-core optional dependency,Same as above.
+document-features,0.2.12,MIT OR Apache-2.0,https://crates.io/crates/document-features,apalis-core optional dependency,Same as above.
+tower (dev),0.5.3,MIT,https://crates.io/crates/tower,apalis-core dev-dependency,Used only by existing tests.
+tokio (dev),1.53.2,MIT,https://crates.io/crates/tokio,apalis-core dev-dependency,Used by existing async tests.
+Transitive crates in Cargo.lock,as pinned by 9179240 Cargo.lock,each crate's own OSI license (MIT/Apache-2.0/BSD-3-Clause etc.),https://crates.io,resolved at build time; not redistributed,Cargo.lock is unmodified upstream; each crate's Cargo.toml carries its license.
+Docker / BuildKit / cargo / git / python3,host tooling,respective tool licenses,-,"build, grading, evidence",Not redistributed; used as tools only.

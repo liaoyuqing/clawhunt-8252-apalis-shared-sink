@@ -1,0 +1,489 @@
+{
+  "submission": "E:\\AI接单\\Clawhunt-6\\delivery\\work\\8252\\trials\\trial-1\\repo",
+  "graded_at": "2026-12-28T23:29:57.196991+00:00",
+  "image": "clawhunt-8252-env:1.0",
+  "static": {
+    "changed": [
+      "apalis-core/src/backend/ext/shared.rs"
+    ],
+    "added": [
+      "ROOT_CAUSE.md",
+      "apalis-core/tests/regression_shared_buffer.rs"
+    ],
+    "deleted": [],
+    "blockers": [],
+    "notes": [],
+    "regression_files": [
+      "apalis-core/tests/regression_shared_buffer.rs"
+    ],
+    "source_changed": true,
+    "source_churn": 39,
+    "in_scope": true
+  },
+  "baseline": {
+    "key": "b30dce451f90b13e05e6df4fa4ed0efdbb1565db6a4f0d29b2fdaa6640bbeed1",
+    "hidden_passed": 4,
+    "hidden_total": 16,
+    "hidden_failed": 12,
+    "hidden_failed_tests": [
+      "close_delivers_task_buffered_during_contention",
+      "close_drains_multiple_buffered_tasks_in_fifo_order",
+      "close_preserves_buffer_while_backend_is_pending",
+      "close_propagates_buffer_drain_error",
+      "close_propagates_inner_start_send_error",
+      "close_retains_buffered_tasks_while_backend_pending",
+      "flush_delivers_task_buffered_during_contention",
+      "flush_drains_multiple_buffered_tasks_in_fifo_order",
+      "flush_preserves_buffer_while_backend_is_pending",
+      "flush_propagates_buffer_drain_error",
+      "flush_propagates_inner_start_send_error",
+      "flush_retains_buffered_tasks_while_backend_pending"
+    ],
+    "existing_exit": 0,
+    "existing_passed": 23,
+    "clippy_shared_hits": [],
+    "fmt_exit": 0,
+    "seconds": {
+      "hidden": 50.69,
+      "existing": 64.14,
+      "clippy": 38.16,
+      "fmt": 3.66
+    }
+  },
+  "hidden": {
+    "exit": 0,
+    "seconds": 16.11,
+    "log": "submission-hidden.log",
+    "passed": 16,
+    "failed": 0,
+    "ignored": 0,
+    "failed_tests": [],
+    "tests": [
+      [
+        "close_delivers_task_buffered_during_contention",
+        "ok"
+      ],
+      [
+        "close_delivers_task_without_contention",
+        "ok"
+      ],
+      [
+        "close_drains_multiple_buffered_tasks_in_fifo_order",
+        "ok"
+      ],
+      [
+        "close_preserves_buffer_while_backend_is_pending",
+        "ok"
+      ],
+      [
+        "close_propagates_buffer_drain_error",
+        "ok"
+      ],
+      [
+        "close_propagates_inner_start_send_error",
+        "ok"
+      ],
+      [
+        "close_retains_buffered_tasks_while_backend_pending",
+        "ok"
+      ],
+      [
+        "empty_flush_and_close_do_not_require_backend_readiness",
+        "ok"
+      ],
+      [
+        "flush_delivers_task_buffered_during_contention",
+        "ok"
+      ],
+      [
+        "flush_delivers_task_without_contention",
+        "ok"
+      ],
+      [
+        "flush_drains_multiple_buffered_tasks_in_fifo_order",
+        "ok"
+      ],
+      [
+        "flush_preserves_buffer_while_backend_is_pending",
+        "ok"
+      ],
+      [
+        "flush_propagates_buffer_drain_error",
+        "ok"
+      ],
+      [
+        "flush_propagates_inner_start_send_error",
+        "ok"
+      ],
+      [
+        "flush_retains_buffered_tasks_while_backend_pending",
+        "ok"
+      ],
+      [
+        "poll_ready_flushes_previously_buffered_task",
+        "ok"
+      ]
+    ],
+    "results": [
+      {
+        "status": "ok",
+        "passed": 16,
+        "failed": 0,
+        "ignored": 0
+      }
+    ]
+  },
+  "existing": {
+    "exit": 0,
+    "seconds": 30.7,
+    "log": "submission-existing.log",
+    "passed": 23,
+    "failed": 0,
+    "ignored": 0,
+    "failed_tests": [],
+    "tests": [
+      [
+        "macros::tests::test_explicit_true_flag",
+        "ok"
+      ],
+      [
+        "macros::tests::test_explicit_false_flag",
+        "ok"
+      ],
+      [
+        "worker::ext::circuit_breaker::service::tests::test_circuit_breaker_config",
+        "ok"
+      ],
+      [
+        "task::metadata::tests::tracing_context_keeps_explicit_fields",
+        "ok"
+      ],
+      [
+        "macros::tests::test_clean_table_structure_with_example_flags",
+        "ok"
+      ],
+      [
+        "task::extensions::test_extensions",
+        "ok"
+      ],
+      [
+        "worker::ext::circuit_breaker::service::tests::test_circuit_states",
+        "ok"
+      ],
+      [
+        "worker::context::tests::test_worker_state_transitions",
+        "ok"
+      ],
+      [
+        "monitor::tests::shutdown_wakes_idle_workers",
+        "ok"
+      ],
+      [
+        "monitor::tests::signal_shutdown_drains_active_work_with_many_idle_workers",
+        "ok"
+      ],
+      [
+        "backend::ext::pipe::tests::dequeue_to_memory_worker",
+        "ok"
+      ],
+      [
+        "backend::ext::pipe::tests::basic_worker",
+        "ok"
+      ],
+      [
+        "worker::tests::basic_worker_stream",
+        "ok"
+      ],
+      [
+        "monitor::tests::basic_with_workers",
+        "ok"
+      ],
+      [
+        "worker::tests::basic_worker_run",
+        "ok"
+      ],
+      [
+        "backend::custom::tests::basic_custom_backend",
+        "ok"
+      ],
+      [
+        "worker::ext::circuit_breaker::tests::basic_worker",
+        "ok"
+      ],
+      [
+        "worker::tests::with_shutdown_signal",
+        "ok"
+      ],
+      [
+        "monitor::tests::test_monitor_register_multiple",
+        "ok"
+      ],
+      [
+        "backend::ext::poll_strategy::tests::basic_strategy_backend",
+        "ok"
+      ],
+      [
+        "monitor::tests::test_monitor_run",
+        "ok"
+      ],
+      [
+        "worker::ext::long_running::tests::basic_worker",
+        "ok"
+      ],
+      [
+        "backend::ext::poll_strategy::tests::custom_strategy_backend",
+        "ok"
+      ]
+    ],
+    "results": [
+      {
+        "status": "ok",
+        "passed": 23,
+        "failed": 0,
+        "ignored": 0
+      }
+    ]
+  },
+  "regression": {
+    "files": [
+      "apalis-core/tests/regression_shared_buffer.rs"
+    ],
+    "submission": [
+      {
+        "exit": 0,
+        "seconds": 10.1,
+        "log": "submission-regression-regression_shared_buffer.log",
+        "passed": 7,
+        "failed": 0,
+        "ignored": 0,
+        "failed_tests": [],
+        "tests": [
+          [
+            "close_delivers_buffered_tasks_under_contention",
+            "ok"
+          ],
+          [
+            "close_propagates_inner_send_error",
+            "ok"
+          ],
+          [
+            "empty_flush_and_close_do_not_require_inner_sink_readiness",
+            "ok"
+          ],
+          [
+            "flush_delivers_buffered_tasks_in_order_under_contention",
+            "ok"
+          ],
+          [
+            "flush_propagates_inner_readiness_error",
+            "ok"
+          ],
+          [
+            "pending_inner_readiness_keeps_buffered_task_for_a_later_flush",
+            "ok"
+          ],
+          [
+            "poll_ready_still_drains_previously_buffered_tasks",
+            "ok"
+          ]
+        ],
+        "results": [
+          {
+            "status": "ok",
+            "passed": 7,
+            "failed": 0,
+            "ignored": 0
+          }
+        ],
+        "file": "apalis-core/tests/regression_shared_buffer.rs"
+      }
+    ],
+    "submission_second": [
+      {
+        "exit": 0,
+        "seconds": 7.59,
+        "log": "submission-regression-2-regression_shared_buffer.log",
+        "passed": 7,
+        "failed": 0,
+        "ignored": 0,
+        "failed_tests": [],
+        "tests": [
+          [
+            "close_delivers_buffered_tasks_under_contention",
+            "ok"
+          ],
+          [
+            "close_propagates_inner_send_error",
+            "ok"
+          ],
+          [
+            "empty_flush_and_close_do_not_require_inner_sink_readiness",
+            "ok"
+          ],
+          [
+            "flush_delivers_buffered_tasks_in_order_under_contention",
+            "ok"
+          ],
+          [
+            "flush_propagates_inner_readiness_error",
+            "ok"
+          ],
+          [
+            "pending_inner_readiness_keeps_buffered_task_for_a_later_flush",
+            "ok"
+          ],
+          [
+            "poll_ready_still_drains_previously_buffered_tasks",
+            "ok"
+          ]
+        ],
+        "results": [
+          {
+            "status": "ok",
+            "passed": 7,
+            "failed": 0,
+            "ignored": 0
+          }
+        ],
+        "file": "apalis-core/tests/regression_shared_buffer.rs"
+      }
+    ],
+    "baseline": [
+      {
+        "exit": 101,
+        "seconds": 15.61,
+        "log": "baseline-regression-regression_shared_buffer.log",
+        "passed": 2,
+        "failed": 5,
+        "ignored": 0,
+        "failed_tests": [
+          "close_delivers_buffered_tasks_under_contention",
+          "close_propagates_inner_send_error",
+          "flush_delivers_buffered_tasks_in_order_under_contention",
+          "flush_propagates_inner_readiness_error",
+          "pending_inner_readiness_keeps_buffered_task_for_a_later_flush"
+        ],
+        "tests": [
+          [
+            "close_delivers_buffered_tasks_under_contention",
+            "FAILED"
+          ],
+          [
+            "close_propagates_inner_send_error",
+            "FAILED"
+          ],
+          [
+            "empty_flush_and_close_do_not_require_inner_sink_readiness",
+            "ok"
+          ],
+          [
+            "flush_delivers_buffered_tasks_in_order_under_contention",
+            "FAILED"
+          ],
+          [
+            "flush_propagates_inner_readiness_error",
+            "FAILED"
+          ],
+          [
+            "pending_inner_readiness_keeps_buffered_task_for_a_later_flush",
+            "FAILED"
+          ],
+          [
+            "poll_ready_still_drains_previously_buffered_tasks",
+            "ok"
+          ]
+        ],
+        "results": [
+          {
+            "status": "FAILED",
+            "passed": 2,
+            "failed": 5,
+            "ignored": 0
+          }
+        ],
+        "file": "apalis-core/tests/regression_shared_buffer.rs"
+      }
+    ]
+  },
+  "style_runs": {
+    "fmt_exit": 0,
+    "fmt_log": "submission-fmt.log",
+    "clippy_shared_hits": [],
+    "clippy_regression_hits": [],
+    "clippy_log": "submission-clippy.log"
+  },
+  "blockers": [],
+  "scores": {
+    "code_quality": {
+      "score": 40.0,
+      "max": 40,
+      "hidden_ratio_points": 30.0,
+      "existing_suite_points": 4.0,
+      "root_cause_report_points": 6.0,
+      "report_checks": {
+        "sections": true,
+        "poll_flush": true,
+        "poll_close": true,
+        "buffer_not_drained": true,
+        "contention_lock": true,
+        "start_send_buffers": true,
+        "poll_ready_path": true,
+        "fix_pending_error": true,
+        "verification_real": true
+      }
+    },
+    "test_quality": {
+      "score": 30.0,
+      "max": 30,
+      "parts": {
+        "files": 8.0,
+        "baseline_fail": 8.0,
+        "coverage": 6.0,
+        "determinism": 8.0
+      },
+      "detail": {
+        "failed_on_baseline": [
+          "close_delivers_buffered_tasks_under_contention",
+          "close_propagates_inner_send_error",
+          "flush_delivers_buffered_tasks_in_order_under_contention",
+          "flush_propagates_inner_readiness_error",
+          "pending_inner_readiness_keeps_buffered_task_for_a_later_flush"
+        ],
+        "flush_named": true,
+        "close_named": true,
+        "no_ignore": true,
+        "no_sleep": true,
+        "identical_second_run": true
+      }
+    },
+    "scope": {
+      "score": 15.0,
+      "max": 15,
+      "source_churn_lines": 39,
+      "in_scope": true
+    },
+    "code_style": {
+      "score": 15.0,
+      "max": 15,
+      "detail": {
+        "fmt_ok": true,
+        "clippy_ok": true,
+        "baseline_shared_clippy_hits": 0,
+        "submission_shared_clippy_hits": 0,
+        "submission_regression_clippy_hits": 0
+      }
+    }
+  },
+  "validity_gate": {
+    "baseline_hidden_passed": 4,
+    "submission_hidden_passed": 16,
+    "baseline_hidden_total": 16,
+    "submission_hidden_total": 16,
+    "improved": true,
+    "gate_zeroed": false
+  },
+  "total": 100.0,
+  "passed": true,
+  "seconds": 99.03,
+  "logs_dir": "E:\\AI接单\\Clawhunt-6\\delivery\\work\\8252\\task\\evidence\\trial\\trial-1\\logs"
+}

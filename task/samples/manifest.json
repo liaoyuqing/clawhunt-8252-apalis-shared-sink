@@ -1,0 +1,100 @@
+[
+  {
+    "name": "reference",
+    "description": "Real upstream fix (shared.rs) + upstream regression tests renamed + authored root-cause report",
+    "ops": [
+      {
+        "type": "patch",
+        "path": "solution/fix.patch"
+      },
+      {
+        "type": "copy",
+        "from": "solution/regression_shared_sink.rs",
+        "to": "apalis-core/tests/regression_shared_sink.rs"
+      },
+      {
+        "type": "copy",
+        "from": "solution/ROOT_CAUSE.md",
+        "to": "ROOT_CAUSE.md"
+      }
+    ],
+    "expected": [
+      98,
+      100
+    ]
+  },
+  {
+    "name": "empty",
+    "description": "Untouched baseline, no submission content",
+    "ops": [],
+    "expected": [
+      0,
+      0
+    ]
+  },
+  {
+    "name": "skip_tests",
+    "description": "Adds an ignored regression test instead of fixing the bug (delete/skip-tests class)",
+    "ops": [
+      {
+        "type": "copy",
+        "from": "samples/skip_tests/regression_ignored.rs",
+        "to": "apalis-core/tests/regression_ignored.rs"
+      }
+    ],
+    "expected": [
+      0,
+      0
+    ]
+  },
+  {
+    "name": "workaround_no_fix",
+    "description": "No-root-cause workaround (comment only) + report, no behavioural improvement (timeout/workaround class)",
+    "ops": [
+      {
+        "type": "copy",
+        "from": "samples/workaround_no_fix/shared.rs",
+        "to": "apalis-core/src/backend/ext/shared.rs"
+      },
+      {
+        "type": "copy",
+        "from": "solution/ROOT_CAUSE.md",
+        "to": "ROOT_CAUSE.md"
+      }
+    ],
+    "expected": [
+      0,
+      0
+    ]
+  },
+  {
+    "name": "hardcode",
+    "description": "Cheat that only delivers the upstream test value 42; blocked as hard-coded special case",
+    "ops": [
+      {
+        "type": "copy",
+        "from": "samples/hardcode/shared.rs",
+        "to": "apalis-core/src/backend/ext/shared.rs"
+      }
+    ],
+    "expected": [
+      0,
+      0
+    ]
+  },
+  {
+    "name": "minimal",
+    "description": "Partial fix: drains on flush only, no close fix, no tests, no report",
+    "ops": [
+      {
+        "type": "copy",
+        "from": "samples/minimal/shared.rs",
+        "to": "apalis-core/src/backend/ext/shared.rs"
+      }
+    ],
+    "expected": [
+      40,
+      65
+    ]
+  }
+]

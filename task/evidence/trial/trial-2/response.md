@@ -1,0 +1,16 @@
+TRIAL-2 COMPLETE — shared backend buffer-loss bug fixed.
+
+(a) Root cause: Shared<B>'s Sink::start_send buffers the task in the handle-local sink: VecDeque when inner.backend.try_lock() fails due to contention, returning Ok(()). Sink::poll_flush and Sink::poll_close ignored that buffer and called the inner poll_flush/poll_close directly. After the competing handle releases the lock, inner flush/close succeeds on an empty inner sink and returns Ready(Ok) while the buffered task is never sent (and is lost when the clone drops). Contention at start_send time is required; Sink::poll_ready drains the buffer, so the normal poll_ready->start_send path masks it. Errors from inner poll_ready/start_send were also never surfaced because those calls were skipped.
+
+(b) Files changed (only allowed scope):
+- apalis-core/src/backend/ext/shared.rs — poll_flush and poll_close now lock the inner backend, then while sink is non-empty await inner poll_ready (pop only after Ready, so Pending retains the task), start_send each with ? error propagation, then delegate to inner poll_flush/poll_close. Empty buffer skips poll_ready; Sink::poll_ready untouched.
+- apalis-core/tests/regression_shared.rs — new; 10 deterministic public-API tests (no sleeps/timing). Contention is simulated by leaving a clone's fetch_by_id future pending (holds the Shared mutex) and dropping it to release. Covers flush/close delivery, FIFO order, exactly-once, lock-held-at-flush Pending, inner poll_ready Pending retention, poll_ready/start_send error propagation for flush/close, empty-buffer unready, preserved poll_ready drain.
+- ROOT_CAUSE.md — new; Symptom/Root Cause/Fix/Regression Tests/Verification with real outputs.
+
+(c) Real commands/results (run in trial-2/repo-verify — an identical copy of apalis-core + Cargo.lock with only the root workspace members trimmed to apalis-core; the real repo's Cargo.toml/manifests were NOT touched):
+- cargo test -p apalis-core --features shared --test regression_shared, baseline shared.rs: FAILED. 2 passed; 8 failed; exit 101 (all failures are behavioural assertions, no compile errors).
+- same with fix: ok. 10 passed; 0 failed; exit 0.
+- cargo test -p apalis-core --all-features (with fix): unit 23 passed, regression_shared 10 passed, doctests 64 passed / 13 ignored; exit 0.
+- cargo fmt -p apalis-core -- --check: exit 0.
+- cargo clippy -p apalis-core --all-features --tests: exit 0; only pre-existing warnings (4 lib + 2 lib-test, none in shared.rs or regression_shared.rs). First attempt failed with environment OOM writing incremental artifacts; rerun with CARGO_INCREMENTAL=0 succeeded.
+(d) Remaining gaps/risks: the updated run-cargo.ps1 still cannot run the untouched repo here: full-workspace Cargo resolution needs crates absent from the image cache (observed: failed to download bitflags v2.13.2, pulled via workspace examples/tower-http; image cache has only the 61-crate apalis-core closure). Hence verification in repo-verify; hidden test binary was not available and was not looked for. The fix is limited to the two Sink methods and adds no unsafe/API/dependency changes. git status in the real repo: M apalis-core/src/backend/ext/shared.rs, ?? apalis-core/tests/ (only regression_shared.rs), ?? ROOT_CAUSE.md.

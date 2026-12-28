@@ -1,0 +1,700 @@
+diff --git a/ROOT_CAUSE.md b/ROOT_CAUSE.md
+new file mode 100644
+index 0000000..11be56c
+--- /dev/null
++++ b/ROOT_CAUSE.md
+@@ -0,0 +1,177 @@
++# Root Cause: shared backend loses accepted tasks on flush/close
++
++## Symptom
++
++`Shared<B>` (`apalis-core/src/backend/ext/shared.rs`) acknowledges a task from
++`Sink::start_send` with `Ok(())`, but a following `Sink::poll_flush` or
++`Sink::poll_close` can return `Poll::Ready(Ok(()))` without the task ever
++reaching the inner backend. It only reproduces when another clone of the same
++`Shared` handle owns the inner backend at the moment `start_send` is called
++(for example while that clone's `fetch_by_id` future is pending). With no
++concurrent access the same sequence works because `start_send` forwards
++directly to the inner sink.
++
++## Root Cause
++
++`Shared` keeps a per-handle `sink: VecDeque<Task<B::Compact>>`. In the `Sink`
++implementation:
++
++- `Shared::start_send` calls `inner.backend.try_lock()`. If the lock is
++  contended it pushes the task onto `this.sink` and returns `Ok(())` (the task
++  is accepted, not delivered).
++- `Shared::poll_ready` (Sink) properly drains `this.sink`: it locks the inner
++  backend, then for each buffered task awaits the inner sink's `poll_ready`
++  and calls `start_send`.
++- `Shared::poll_flush` and `Shared::poll_close` (Sink) did **not** look at
++  `this.sink` at all. They locked the inner backend and immediately delegated
++  to the inner `poll_flush`/`poll_close`.
++
++So a task buffered by `start_send` during contention stays in the handle-local
++`VecDeque` forever. Once the competing handle releases the backend, the task is
++still buffered, the inner flush/close succeeds on an empty inner sink and the
++call returns `Poll::Ready(Ok(()))`. The caller believes the task is durable;
++in reality it was only ever in the `Shared` clone and is lost when that clone
++is dropped. Because flush/close never called the inner `poll_ready` /
++`start_send` for buffered items, errors from those calls could not surface
++either.
++
++### Why the failure needs contention
++
++Without contention, `try_lock` in `start_send` succeeds and the task is sent
++straight to the inner sink, so `poll_flush`/`poll_close` delegating directly is
++sufficient. The buffer is only populated when the lock is held by another
++handle, which is why a single-handle test does not reproduce it.
++
++### Why `poll_ready` hides the defect on the common path
++
++The usual `SinkExt::send` / `feed` flow calls `poll_ready` before every
++`start_send`. `Shared::poll_ready` drains the local buffer first, so by the
++time a well-behaved caller reaches flush/close the buffer is normally empty.
++The defect only appears for callers that invoke `start_send` directly (after a
++prior readiness check) and then flush/close, as the benchmark does.
++
++## Fix
++
++`apalis-core/src/backend/ext/shared.rs`, `impl Sink<Task<B::Compact>> for Shared<B>`:
++`poll_flush` and `poll_close` now drain `this.sink` before delegating. For each
++buffered task they first await `poll_ready_unpin(cx)` on the inner sink and
++only pop the task after it is ready, so a `Poll::Pending` preserves the task
++and re-polls later; errors from `poll_ready` and `start_send` are returned with
++`?`. Only when the buffer is empty (or after it is drained) do they call the
++inner `poll_flush_unpin`/`poll_close_unpin`. Consequently an empty buffer does
++not require inner readiness, and `Sink::poll_ready` is unchanged.
++
++```rust
++fn poll_flush(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Result<(), Self::Error>> {
++    let this = self.get_mut();
++    let mut guard = ready!(this.inner.backend.lock().poll_unpin(cx));
++    while !this.sink.is_empty() {
++        ready!(guard.poll_ready_unpin(cx))?;
++        let item = this.sink.pop_front().unwrap();
++        guard.start_send_unpin(item)?;
++    }
++    guard.poll_flush_unpin(cx)
++}
++
++// poll_close has the same drain loop, then calls guard.poll_close_unpin(cx).
++```
++
++## Regression Tests
++
++`apalis-core/tests/regression_shared.rs` (public API, `shared` feature only).
++The tests are deterministic and use no sleeps or timing assumptions. The inner
++backend is a small in-memory `Backend + WireFormatBackend + Sink<Task<u32>>`.
++Contention is created by polling a clone's `fetch_by_id` future once: the
++`Shared` `Mutex` guard stays alive inside that pending future, which holds the
++inner backend until the future is dropped.
++
++Covered scenarios:
++
++- flush delivers a task buffered while another handle held the backend;
++- close delivers multiple buffered tasks in FIFO order;
++- flush keeps the task and returns `Pending` while the inner `poll_ready` is
++  unready, completing once it becomes ready;
++- flush is `Pending` while the backend lock is still held and delivers exactly
++  once after release (even across repeated flushes);
++- inner `poll_ready` errors are propagated by flush/close and the buffered task
++  is retained for a later retry;
++- inner `start_send` errors are propagated by flush;
++- empty flush/close return ready with an unready inner sink and call the inner
++  flush/close once without consulting inner readiness;
++- `poll_ready` still drains buffered tasks (preserved behaviour).
++
++## Verification
++
++Environment note: the supplied `run-cargo.ps1` cannot run `-p apalis-core` in
++the untouched repo here because Cargo resolves the whole workspace and the
++offline cache lacks crates required by other members (e.g. `bitflags 2.13.2`
++pulled in by `tower-http`/sentry examples). Verification therefore ran on
++`trial-2/repo-verify`, a copy containing only `Cargo.toml` (workspace members
++trimmed to `apalis-core`), `Cargo.lock`, `.cargo` and `apalis-core`, with all
++source and test files byte-identical to the real repo. No repo manifest was
++modified. Commands used:
++
++```
++docker run --rm -v <trial>/repo-verify:/work -v <trial>/target-verify:/target \
++  -e CARGO_TARGET_DIR=/target -e CARGO_NET_OFFLINE=true -e CARGO_HOME=/usr/local/cargo \
++  -w /work clawhunt-8252-env:1.0 cargo test -p apalis-core --features shared --test regression_shared
++```
++
++### Baseline (unmodified `shared.rs`), final tests
++
++```
++test result: FAILED. 2 passed; 8 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
++exit code: 101
++```
++
++Failing tests: `flush_delivers_task_buffered_under_contention`,
++`close_delivers_buffered_tasks_in_order`,
++`flush_waits_for_inner_readiness_without_dropping_task`,
++`flush_is_pending_while_another_handle_holds_the_backend`,
++`flush_propagates_inner_poll_ready_error_and_keeps_task`,
++`flush_propagates_inner_start_send_error`,
++`close_propagates_inner_poll_ready_error`,
++`flush_after_contention_delivers_each_task_exactly_once`. The two passing
++tests (`empty_flush_and_close_do_not_require_inner_readiness`,
++`poll_ready_still_drains_buffered_tasks`) document behaviour that must stay
++unchanged.
++
++### With the fix
++
++```
++running 10 tests
++... (all 10 ok)
++test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
++exit code: 0
++```
++
++### Full suite
++
++```
++$ ... cargo test -p apalis-core --all-features
++test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.17s   # unit tests
++test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s   # regression_shared
++test result: ok. 64 passed; 0 failed; 13 ignored; 0 measured; 0 filtered out; finished in 21.64s  # doctests
++exit code: 0
++```
++
++### Formatting and lint
++
++```
++$ ... cargo fmt -p apalis-core -- --check
++exit code: 0
++
++$ ... cargo clippy -p apalis-core --all-features --tests
++exit code: 0   # warnings only in pre-existing lib files (4 lib + 2 test warnings); none in shared.rs or regression_shared.rs
++```
++
++The first clippy attempt hit an environment error writing incremental artifacts
++(`Cannot allocate memory (os error 12)`); rerunning with `CARGO_INCREMENTAL=0`
++completed with exit code 0 and no diagnostics for the touched files.
++
++### Scope
++
++Production change: only `apalis-core/src/backend/ext/shared.rs`.
++New files: `apalis-core/tests/regression_shared.rs`, `ROOT_CAUSE.md`.
++No `Cargo.toml`, `Cargo.lock`, `.cargo/`, existing test, or dependency was
++changed.
+diff --git a/apalis-core/src/backend/ext/shared.rs b/apalis-core/src/backend/ext/shared.rs
+index c5618a9..19d583c 100644
+--- a/apalis-core/src/backend/ext/shared.rs
++++ b/apalis-core/src/backend/ext/shared.rs
+@@ -199,11 +199,23 @@ where
+         guard.poll_ready_unpin(cx)
+     }
+     fn poll_flush(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Result<(), Self::Error>> {
+-        let mut guard = ready!(self.inner.backend.lock().poll_unpin(cx));
++        let this = self.get_mut();
++        let mut guard = ready!(this.inner.backend.lock().poll_unpin(cx));
++        while !this.sink.is_empty() {
++            ready!(guard.poll_ready_unpin(cx))?;
++            let item = this.sink.pop_front().unwrap();
++            guard.start_send_unpin(item)?;
++        }
+         guard.poll_flush_unpin(cx)
+     }
+     fn poll_close(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Result<(), Self::Error>> {
+-        let mut guard = ready!(self.inner.backend.lock().poll_unpin(cx));
++        let this = self.get_mut();
++        let mut guard = ready!(this.inner.backend.lock().poll_unpin(cx));
++        while !this.sink.is_empty() {
++            ready!(guard.poll_ready_unpin(cx))?;
++            let item = this.sink.pop_front().unwrap();
++            guard.start_send_unpin(item)?;
++        }
+         guard.poll_close_unpin(cx)
+     }
+ }
+diff --git a/apalis-core/tests/regression_shared.rs b/apalis-core/tests/regression_shared.rs
+new file mode 100644
+index 0000000..4765379
+--- /dev/null
++++ b/apalis-core/tests/regression_shared.rs
+@@ -0,0 +1,481 @@
++//! Regression tests for the shared backend adapter dropping buffered tasks.
++//!
++//! `Shared` accepts a task locally when the inner backend is locked by another
++//! handle. These tests drive that contention deterministically: a clone's
++//! `fetch_by_id` future holds the inner mutex while it is pending, so no
++//! sleeps or timing assumptions are needed.
++
++use std::{
++    fmt,
++    future::Future,
++    pin::Pin,
++    sync::{
++        Arc, Mutex,
++        atomic::{AtomicBool, AtomicUsize, Ordering},
++    },
++    task::{Context, Poll, Waker},
++};
++
++use apalis_core::backend::ext::shared::Shared;
++use apalis_core::backend::{Backend, FetchById, WireFormatBackend};
++use apalis_core::task::Task;
++use apalis_core::task::builder::TaskBuilder;
++use apalis_core::task::task_id::TaskId;
++use apalis_core::worker::context::WorkerContext;
++use futures_sink::Sink;
++
++type TestResult<T> = Result<T, TestError>;
++
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++enum TestError {
++    PollReady,
++    StartSend,
++}
++
++impl fmt::Display for TestError {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        match self {
++            Self::PollReady => f.write_str("inner poll_ready failed"),
++            Self::StartSend => f.write_str("inner start_send failed"),
++        }
++    }
++}
++
++impl std::error::Error for TestError {}
++
++#[derive(Debug)]
++struct SinkState {
++    delivered: Mutex<Vec<u32>>,
++    ready: AtomicBool,
++    ready_waker: Mutex<Option<Waker>>,
++    poll_ready_calls: AtomicUsize,
++    start_send_calls: AtomicUsize,
++    flush_calls: AtomicUsize,
++    close_calls: AtomicUsize,
++    fail_poll_ready: AtomicBool,
++    fail_start_send: AtomicBool,
++    closed: AtomicBool,
++}
++
++impl SinkState {
++    fn new() -> Self {
++        Self {
++            delivered: Mutex::new(Vec::new()),
++            ready: AtomicBool::new(true),
++            ready_waker: Mutex::new(None),
++            poll_ready_calls: AtomicUsize::new(0),
++            start_send_calls: AtomicUsize::new(0),
++            flush_calls: AtomicUsize::new(0),
++            close_calls: AtomicUsize::new(0),
++            fail_poll_ready: AtomicBool::new(false),
++            fail_start_send: AtomicBool::new(false),
++            closed: AtomicBool::new(false),
++        }
++    }
++}
++
++#[derive(Debug, Clone, Default)]
++struct TestCodec;
++
++struct TestBackend {
++    state: Arc<SinkState>,
++    codec: TestCodec,
++}
++
++impl TestBackend {
++    fn new(state: Arc<SinkState>) -> Self {
++        Self {
++            state,
++            codec: TestCodec,
++        }
++    }
++}
++
++impl Backend for TestBackend {
++    type Task = Task<u32>;
++    type Error = TestError;
++
++    fn poll_ready(
++        &mut self,
++        _cx: &mut Context<'_>,
++        _worker: &WorkerContext,
++    ) -> Poll<TestResult<()>> {
++        Poll::Ready(Ok(()))
++    }
++
++    fn poll_next(
++        &mut self,
++        _cx: &mut Context<'_>,
++        _worker: &WorkerContext,
++    ) -> Poll<Option<TestResult<Self::Task>>> {
++        Poll::Pending
++    }
++
++    fn poll_close(
++        &mut self,
++        _cx: &mut Context<'_>,
++        _worker: &WorkerContext,
++    ) -> Poll<TestResult<()>> {
++        Poll::Ready(Ok(()))
++    }
++}
++
++impl WireFormatBackend for TestBackend {
++    type Codec = TestCodec;
++    type Compact = u32;
++
++    fn codec(&self) -> &Self::Codec {
++        &self.codec
++    }
++}
++
++impl Sink<Task<u32>> for TestBackend {
++    type Error = TestError;
++
++    fn poll_ready(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<TestResult<()>> {
++        let this = self.get_mut();
++        this.state.poll_ready_calls.fetch_add(1, Ordering::SeqCst);
++        if this.state.fail_poll_ready.load(Ordering::SeqCst) {
++            return Poll::Ready(Err(TestError::PollReady));
++        }
++        if this.state.ready.load(Ordering::SeqCst) {
++            Poll::Ready(Ok(()))
++        } else {
++            *this.state.ready_waker.lock().unwrap() = Some(cx.waker().clone());
++            Poll::Pending
++        }
++    }
++
++    fn start_send(self: Pin<&mut Self>, item: Task<u32>) -> TestResult<()> {
++        let this = self.get_mut();
++        this.state.start_send_calls.fetch_add(1, Ordering::SeqCst);
++        if this.state.fail_start_send.load(Ordering::SeqCst) {
++            return Err(TestError::StartSend);
++        }
++        this.state.delivered.lock().unwrap().push(item.args);
++        Ok(())
++    }
++
++    fn poll_flush(self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<TestResult<()>> {
++        let this = self.get_mut();
++        this.state.flush_calls.fetch_add(1, Ordering::SeqCst);
++        Poll::Ready(Ok(()))
++    }
++
++    fn poll_close(self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<TestResult<()>> {
++        let this = self.get_mut();
++        this.state.close_calls.fetch_add(1, Ordering::SeqCst);
++        this.state.closed.store(true, Ordering::SeqCst);
++        Poll::Ready(Ok(()))
++    }
++}
++
++impl FetchById for TestBackend {
++    async fn fetch_by_id(&mut self, _task_id: &TaskId) -> TestResult<Option<Task<u32>>> {
++        // Never resolves while the test keeps polling it, so the `Shared`
++        // mutex guard acquired by `Shared::fetch_by_id` stays held.
++        std::future::pending::<()>().await;
++        Ok(None)
++    }
++}
++
++struct Harness {
++    state: Arc<SinkState>,
++    shared: Shared<TestBackend>,
++}
++
++impl Harness {
++    fn new() -> Self {
++        let state = Arc::new(SinkState::new());
++        let shared = Shared::new(TestBackend::new(state.clone()));
++        Self { state, shared }
++    }
++
++    fn handle(&self) -> Shared<TestBackend> {
++        self.shared.clone()
++    }
++
++    fn delivered(&self) -> Vec<u32> {
++        self.state.delivered.lock().unwrap().clone()
++    }
++}
++
++fn task(value: u32) -> Task<u32> {
++    TaskBuilder::new(value).build()
++}
++
++fn assert_pending<F: Future + ?Sized>(future: Pin<&mut F>) {
++    let mut cx = Context::from_waker(Waker::noop());
++    assert!(
++        future.poll(&mut cx).is_pending(),
++        "expected the lock-holding future to be pending"
++    );
++}
++
++/// Holds the inner backend mutex by leaving a clone's `fetch_by_id` future
++/// pending. Dropping the returned future releases the lock.
++type FetchFuture<'a> = Pin<Box<dyn Future<Output = TestResult<Option<Task<u32>>>> + Send + 'a>>;
++
++fn hold_backend<'a>(handle: &'a mut Shared<TestBackend>, task_id: &'a TaskId) -> FetchFuture<'a> {
++    let mut future = Box::pin(handle.fetch_by_id(task_id));
++    assert_pending(future.as_mut());
++    future
++}
++
++#[test]
++fn flush_delivers_task_buffered_under_contention() {
++    let harness = Harness::new();
++    let mut holder = harness.handle();
++    let mut writer = harness.handle();
++    let lock_id = TaskId::from_int(1);
++    let fetch = hold_backend(&mut holder, &lock_id);
++
++    // The inner backend is locked by the fetch future, so `start_send` has
++    // to buffer the task locally and still report success.
++    Pin::new(&mut writer)
++        .start_send(task(7))
++        .expect("buffering a task must succeed");
++    assert!(
++        harness.delivered().is_empty(),
++        "the task must still be buffered while the inner backend is locked"
++    );
++
++    // Release the backend before flushing. There is no contention left, but
++    // the acknowledged task is still sitting in this handle's buffer.
++    drop(fetch);
++
++    let mut cx = Context::from_waker(Waker::noop());
++    assert!(
++        matches!(
++            Pin::new(&mut writer).poll_flush(&mut cx),
++            Poll::Ready(Ok(()))
++        ),
++        "flush should complete once the lock is released"
++    );
++    assert_eq!(harness.delivered(), vec![7]);
++}
++
++#[test]
++fn close_delivers_buffered_tasks_in_order() {
++    let harness = Harness::new();
++    let mut holder = harness.handle();
++    let mut writer = harness.handle();
++    let lock_id = TaskId::from_int(1);
++    let fetch = hold_backend(&mut holder, &lock_id);
++
++    for value in [1u32, 2, 3] {
++        Pin::new(&mut writer).start_send(task(value)).unwrap();
++    }
++    assert!(harness.delivered().is_empty());
++    drop(fetch);
++
++    let mut cx = Context::from_waker(Waker::noop());
++    assert!(matches!(
++        Pin::new(&mut writer).poll_close(&mut cx),
++        Poll::Ready(Ok(()))
++    ));
++    assert_eq!(harness.delivered(), vec![1, 2, 3]);
++    assert!(harness.state.closed.load(Ordering::SeqCst));
++    assert_eq!(harness.state.close_calls.load(Ordering::SeqCst), 1);
++}
++
++#[test]
++fn flush_waits_for_inner_readiness_without_dropping_task() {
++    let harness = Harness::new();
++    let mut holder = harness.handle();
++    let mut writer = harness.handle();
++    let lock_id = TaskId::from_int(1);
++    let fetch = hold_backend(&mut holder, &lock_id);
++    Pin::new(&mut writer).start_send(task(11)).unwrap();
++    drop(fetch);
++
++    // The inner sink is not ready to accept the buffered task yet.
++    harness.state.ready.store(false, Ordering::SeqCst);
++    let mut cx = Context::from_waker(Waker::noop());
++    assert!(
++        Pin::new(&mut writer).poll_flush(&mut cx).is_pending(),
++        "flush must wait for the inner sink instead of reporting success"
++    );
++    assert!(harness.delivered().is_empty());
++    assert_eq!(harness.state.start_send_calls.load(Ordering::SeqCst), 0);
++    assert!(
++        harness.state.ready_waker.lock().unwrap().is_some(),
++        "the inner poll_ready must have registered a waker"
++    );
++
++    // Once the inner sink becomes ready the buffered task is delivered.
++    harness.state.ready.store(true, Ordering::SeqCst);
++    assert!(matches!(
++        Pin::new(&mut writer).poll_flush(&mut cx),
++        Poll::Ready(Ok(()))
++    ));
++    assert_eq!(harness.delivered(), vec![11]);
++}
++
++#[test]
++fn flush_is_pending_while_another_handle_holds_the_backend() {
++    let harness = Harness::new();
++    let mut holder = harness.handle();
++    let mut writer = harness.handle();
++    let lock_id = TaskId::from_int(1);
++    let fetch = hold_backend(&mut holder, &lock_id);
++    Pin::new(&mut writer).start_send(task(51)).unwrap();
++
++    let mut cx = Context::from_waker(Waker::noop());
++    assert!(
++        Pin::new(&mut writer).poll_flush(&mut cx).is_pending(),
++        "flush cannot complete while another handle holds the backend"
++    );
++    assert!(harness.delivered().is_empty());
++
++    drop(fetch);
++    assert!(matches!(
++        Pin::new(&mut writer).poll_flush(&mut cx),
++        Poll::Ready(Ok(()))
++    ));
++    assert_eq!(harness.delivered(), vec![51]);
++
++    // A second flush must not deliver the task again.
++    assert!(matches!(
++        Pin::new(&mut writer).poll_flush(&mut cx),
++        Poll::Ready(Ok(()))
++    ));
++    assert_eq!(harness.delivered(), vec![51]);
++}
++
++#[test]
++fn flush_propagates_inner_poll_ready_error_and_keeps_task() {
++    let harness = Harness::new();
++    let mut holder = harness.handle();
++    let mut writer = harness.handle();
++    let lock_id = TaskId::from_int(1);
++    let fetch = hold_backend(&mut holder, &lock_id);
++    Pin::new(&mut writer).start_send(task(21)).unwrap();
++    drop(fetch);
++
++    harness.state.fail_poll_ready.store(true, Ordering::SeqCst);
++    let mut cx = Context::from_waker(Waker::noop());
++    match Pin::new(&mut writer).poll_flush(&mut cx) {
++        Poll::Ready(Err(TestError::PollReady)) => {}
++        other => panic!("expected the inner poll_ready error, got {other:?}"),
++    }
++    assert!(harness.delivered().is_empty());
++
++    // A readiness error must not discard the acknowledged task; a later
++    // flush retries it and delivers it exactly once.
++    harness.state.fail_poll_ready.store(false, Ordering::SeqCst);
++    assert!(matches!(
++        Pin::new(&mut writer).poll_flush(&mut cx),
++        Poll::Ready(Ok(()))
++    ));
++    assert_eq!(harness.delivered(), vec![21]);
++}
++
++#[test]
++fn flush_propagates_inner_start_send_error() {
++    let harness = Harness::new();
++    let mut holder = harness.handle();
++    let mut writer = harness.handle();
++    let lock_id = TaskId::from_int(1);
++    let fetch = hold_backend(&mut holder, &lock_id);
++    Pin::new(&mut writer).start_send(task(31)).unwrap();
++    drop(fetch);
++
++    harness.state.fail_start_send.store(true, Ordering::SeqCst);
++    let mut cx = Context::from_waker(Waker::noop());
++    match Pin::new(&mut writer).poll_flush(&mut cx) {
++        Poll::Ready(Err(TestError::StartSend)) => {}
++        other => panic!("expected the inner start_send error, got {other:?}"),
++    }
++    assert!(harness.delivered().is_empty());
++}
++
++#[test]
++fn close_propagates_inner_poll_ready_error() {
++    let harness = Harness::new();
++    let mut holder = harness.handle();
++    let mut writer = harness.handle();
++    let lock_id = TaskId::from_int(1);
++    let fetch = hold_backend(&mut holder, &lock_id);
++    Pin::new(&mut writer).start_send(task(41)).unwrap();
++    drop(fetch);
++
++    harness.state.fail_poll_ready.store(true, Ordering::SeqCst);
++    let mut cx = Context::from_waker(Waker::noop());
++    match Pin::new(&mut writer).poll_close(&mut cx) {
++        Poll::Ready(Err(TestError::PollReady)) => {}
++        other => panic!("expected the inner poll_ready error, got {other:?}"),
++    }
++    assert!(harness.delivered().is_empty());
++    assert!(!harness.state.closed.load(Ordering::SeqCst));
++}
++
++#[test]
++fn empty_flush_and_close_do_not_require_inner_readiness() {
++    let harness = Harness::new();
++    harness.state.ready.store(false, Ordering::SeqCst);
++
++    let mut flush_handle = harness.handle();
++    let mut cx = Context::from_waker(Waker::noop());
++    assert!(
++        matches!(
++            Pin::new(&mut flush_handle).poll_flush(&mut cx),
++            Poll::Ready(Ok(()))
++        ),
++        "an empty flush must not wait for the inner sink to become ready"
++    );
++    assert_eq!(harness.state.flush_calls.load(Ordering::SeqCst), 1);
++    assert_eq!(harness.state.poll_ready_calls.load(Ordering::SeqCst), 0);
++
++    let mut close_handle = harness.handle();
++    assert!(
++        matches!(
++            Pin::new(&mut close_handle).poll_close(&mut cx),
++            Poll::Ready(Ok(()))
++        ),
++        "an empty close must not wait for the inner sink to become ready"
++    );
++    assert_eq!(harness.state.close_calls.load(Ordering::SeqCst), 1);
++    assert!(harness.state.closed.load(Ordering::SeqCst));
++    assert_eq!(harness.state.poll_ready_calls.load(Ordering::SeqCst), 0);
++}
++
++#[test]
++fn poll_ready_still_drains_buffered_tasks() {
++    let harness = Harness::new();
++    let mut holder = harness.handle();
++    let mut writer = harness.handle();
++    let lock_id = TaskId::from_int(1);
++    let fetch = hold_backend(&mut holder, &lock_id);
++    Pin::new(&mut writer).start_send(task(61)).unwrap();
++    drop(fetch);
++
++    let mut cx = Context::from_waker(Waker::noop());
++    assert!(matches!(
++        Pin::new(&mut writer).poll_ready(&mut cx),
++        Poll::Ready(Ok(()))
++    ));
++    assert_eq!(harness.delivered(), vec![61]);
++}
++
++#[test]
++fn flush_after_contention_delivers_each_task_exactly_once() {
++    let harness = Harness::new();
++    let mut holder = harness.handle();
++    let mut writer = harness.handle();
++    let lock_id = TaskId::from_int(1);
++    let fetch = hold_backend(&mut holder, &lock_id);
++    Pin::new(&mut writer).start_send(task(71)).unwrap();
++    Pin::new(&mut writer).start_send(task(72)).unwrap();
++    drop(fetch);
++
++    let mut cx = Context::from_waker(Waker::noop());
++    for _ in 0..3 {
++        assert!(matches!(
++            Pin::new(&mut writer).poll_flush(&mut cx),
++            Poll::Ready(Ok(()))
++        ));
++    }
++    assert_eq!(harness.delivered(), vec![71, 72]);
++    assert_eq!(harness.state.start_send_calls.load(Ordering::SeqCst), 2);
++}

@@ -1,0 +1,30 @@
+schema_version = "1.4"
+
+[task]
+name = "clawhunt/apalis-shared-sink-dataloss"
+version = "1.0.0"
+description = "Real upstream bug-fix task on apalis-core (Rust): the Shared backend adapter silently loses tasks accepted by start_send when a clone buffers them under lock contention and the handle is flushed or closed. Fix the root cause, add regression tests that fail on the baseline, and write a root-cause report."
+authors = [{ name = "Northwind Delivery" }]
+keywords = ["bug-fix", "rust", "async", "concurrency", "sink", "data-loss", "apalis", "root-cause"]
+
+[metadata]
+difficulty = "expert"
+category = "backend"
+tags = ["bug-fixing", "rust", "tokio", "concurrency", "upstream-apalis", "mit", "real-bug"]
+upstream_repo = "https://github.com/apalis-dev/apalis"
+upstream_buggy_commit = "9179240cc8daf300bf2652a17e40e98b2bb624f4"
+upstream_fix_commit = "885ff132e72e93e72fe1cc435e74e60f72c6b153"
+upstream_license = "MIT"
+
+[agent]
+timeout_sec = 7200.0
+
+[verifier]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 2400.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 8192
+network_mode = "no-network"

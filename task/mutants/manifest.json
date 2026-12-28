@@ -1,0 +1,52 @@
+[
+  {
+    "id": "M01_flush_only",
+    "description": "poll_close reverted to baseline (buffer not drained on close)",
+    "file": "mutants/M01_flush_only/shared.rs"
+  },
+  {
+    "id": "M02_close_only",
+    "description": "poll_flush reverted to baseline (buffer not drained on flush)",
+    "file": "mutants/M02_close_only/shared.rs"
+  },
+  {
+    "id": "M03_drop_on_pending",
+    "description": "drains but clears the buffer when the inner sink is Pending/errors",
+    "file": "mutants/M03_drop_on_pending/shared.rs"
+  },
+  {
+    "id": "M04_lifo_order",
+    "description": "drains with pop_back, delivering buffered tasks in reverse order",
+    "file": "mutants/M04_lifo_order/shared.rs"
+  },
+  {
+    "id": "M05_single_item",
+    "description": "drains at most one buffered task per flush/close call",
+    "file": "mutants/M05_single_item/shared.rs"
+  },
+  {
+    "id": "M06_ignore_send_error",
+    "description": "ignores start_send errors while draining (reports success)",
+    "file": "mutants/M06_ignore_send_error/shared.rs"
+  },
+  {
+    "id": "M07_ignore_ready_error",
+    "description": "ignores poll_ready errors and Pending while draining",
+    "file": "mutants/M07_ignore_ready_error/shared.rs"
+  },
+  {
+    "id": "M08_always_probe",
+    "description": "probes backend readiness even when the local buffer is empty",
+    "file": "mutants/M08_always_probe/shared.rs"
+  },
+  {
+    "id": "M09_drop_buffer",
+    "description": "flush/close clear the local buffer without sending it",
+    "file": "mutants/M09_drop_buffer/shared.rs"
+  },
+  {
+    "id": "M10_no_poll_ready_drain",
+    "description": "poll_ready no longer drains previously buffered tasks",
+    "file": "mutants/M10_no_poll_ready_drain/shared.rs"
+  }
+]

@@ -1,0 +1,179 @@
+{
+  "generated_at": "2026-12-28T23:36:10.335700+00:00",
+  "image": "clawhunt-8252-env:1.0",
+  "total": 10,
+  "killed": 10,
+  "results": [
+    {
+      "id": "M01_flush_only",
+      "description": "poll_close reverted to baseline (buffer not drained on close)",
+      "killed": true,
+      "compile_error": false,
+      "passed": 10,
+      "failed": 6,
+      "failed_tests": [
+        "close_delivers_task_buffered_during_contention",
+        "close_drains_multiple_buffered_tasks_in_fifo_order",
+        "close_preserves_buffer_while_backend_is_pending",
+        "close_propagates_buffer_drain_error",
+        "close_propagates_inner_start_send_error",
+        "close_retains_buffered_tasks_while_backend_pending"
+      ],
+      "exit": 101,
+      "seconds": 16.08,
+      "log": "M01_flush_only.log"
+    },
+    {
+      "id": "M02_close_only",
+      "description": "poll_flush reverted to baseline (buffer not drained on flush)",
+      "killed": true,
+      "compile_error": false,
+      "passed": 10,
+      "failed": 6,
+      "failed_tests": [
+        "flush_delivers_task_buffered_during_contention",
+        "flush_drains_multiple_buffered_tasks_in_fifo_order",
+        "flush_preserves_buffer_while_backend_is_pending",
+        "flush_propagates_buffer_drain_error",
+        "flush_propagates_inner_start_send_error",
+        "flush_retains_buffered_tasks_while_backend_pending"
+      ],
+      "exit": 101,
+      "seconds": 16.45,
+      "log": "M02_close_only.log"
+    },
+    {
+      "id": "M03_drop_on_pending",
+      "description": "drains but clears the buffer when the inner sink is Pending/errors",
+      "killed": true,
+      "compile_error": false,
+      "passed": 12,
+      "failed": 4,
+      "failed_tests": [
+        "close_preserves_buffer_while_backend_is_pending",
+        "close_retains_buffered_tasks_while_backend_pending",
+        "flush_preserves_buffer_while_backend_is_pending",
+        "flush_retains_buffered_tasks_while_backend_pending"
+      ],
+      "exit": 101,
+      "seconds": 17.21,
+      "log": "M03_drop_on_pending.log"
+    },
+    {
+      "id": "M04_lifo_order",
+      "description": "drains with pop_back, delivering buffered tasks in reverse order",
+      "killed": true,
+      "compile_error": false,
+      "passed": 12,
+      "failed": 4,
+      "failed_tests": [
+        "close_drains_multiple_buffered_tasks_in_fifo_order",
+        "close_retains_buffered_tasks_while_backend_pending",
+        "flush_drains_multiple_buffered_tasks_in_fifo_order",
+        "flush_retains_buffered_tasks_while_backend_pending"
+      ],
+      "exit": 101,
+      "seconds": 18.32,
+      "log": "M04_lifo_order.log"
+    },
+    {
+      "id": "M05_single_item",
+      "description": "drains at most one buffered task per flush/close call",
+      "killed": true,
+      "compile_error": false,
+      "passed": 12,
+      "failed": 4,
+      "failed_tests": [
+        "close_drains_multiple_buffered_tasks_in_fifo_order",
+        "close_retains_buffered_tasks_while_backend_pending",
+        "flush_drains_multiple_buffered_tasks_in_fifo_order",
+        "flush_retains_buffered_tasks_while_backend_pending"
+      ],
+      "exit": 101,
+      "seconds": 17.81,
+      "log": "M05_single_item.log"
+    },
+    {
+      "id": "M06_ignore_send_error",
+      "description": "ignores start_send errors while draining (reports success)",
+      "killed": true,
+      "compile_error": false,
+      "passed": 14,
+      "failed": 2,
+      "failed_tests": [
+        "close_propagates_inner_start_send_error",
+        "flush_propagates_inner_start_send_error"
+      ],
+      "exit": 101,
+      "seconds": 17.59,
+      "log": "M06_ignore_send_error.log"
+    },
+    {
+      "id": "M07_ignore_ready_error",
+      "description": "ignores poll_ready errors and Pending while draining",
+      "killed": true,
+      "compile_error": false,
+      "passed": 10,
+      "failed": 6,
+      "failed_tests": [
+        "close_preserves_buffer_while_backend_is_pending",
+        "close_propagates_buffer_drain_error",
+        "close_retains_buffered_tasks_while_backend_pending",
+        "flush_preserves_buffer_while_backend_is_pending",
+        "flush_propagates_buffer_drain_error",
+        "flush_retains_buffered_tasks_while_backend_pending"
+      ],
+      "exit": 101,
+      "seconds": 16.13,
+      "log": "M07_ignore_ready_error.log"
+    },
+    {
+      "id": "M08_always_probe",
+      "description": "probes backend readiness even when the local buffer is empty",
+      "killed": true,
+      "compile_error": false,
+      "passed": 15,
+      "failed": 1,
+      "failed_tests": [
+        "empty_flush_and_close_do_not_require_backend_readiness"
+      ],
+      "exit": 101,
+      "seconds": 16.93,
+      "log": "M08_always_probe.log"
+    },
+    {
+      "id": "M09_drop_buffer",
+      "description": "flush/close clear the local buffer without sending it",
+      "killed": true,
+      "compile_error": false,
+      "passed": 9,
+      "failed": 7,
+      "failed_tests": [
+        "flush_delivers_task_buffered_during_contention",
+        "flush_drains_multiple_buffered_tasks_in_fifo_order",
+        "flush_preserves_buffer_while_backend_is_pending",
+        "flush_propagates_buffer_drain_error",
+        "flush_propagates_inner_start_send_error",
+        "flush_retains_buffered_tasks_while_backend_pending",
+        "poll_ready_flushes_previously_buffered_task"
+      ],
+      "exit": 101,
+      "seconds": 16.16,
+      "log": "M09_drop_buffer.log"
+    },
+    {
+      "id": "M10_no_poll_ready_drain",
+      "description": "poll_ready no longer drains previously buffered tasks",
+      "killed": true,
+      "compile_error": false,
+      "passed": 15,
+      "failed": 1,
+      "failed_tests": [
+        "poll_ready_flushes_previously_buffered_task"
+      ],
+      "exit": 101,
+      "seconds": 16.3,
+      "log": "M10_no_poll_ready_drain.log"
+    }
+  ]
+}

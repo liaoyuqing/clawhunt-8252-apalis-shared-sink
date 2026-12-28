@@ -1,0 +1,14 @@
+﻿generated_at=2026-12-29T07:06:42.9935811+08:00
+host_os=Microsoft Windows NT 10.0.26300.0
+docker=Docker version 29.10.1, build c48360f
+rust_image=rust:1.90-bookworm digest=sha256:3914072ca0c3b8aad871db9169a651ccfce30cf58303e5f6e2db16d1d8a7e58f
+task_image=clawhunt-8252-env:1.0 id_size=sha256:0cc419d16dacfe94b7a931f036fe2911b4082246eabe5b67c41be1203de18d58 2990664733
+python=Python 3.11.9
+git=git version 2.54.0.windows.1
+node=v22.22.2
+rustc_in_image=rustc 1.90.0 (1159e78c4 2025-09-14)
+cargo_in_image=cargo 1.90.0 (840b83a10 2025-07-30)
+upstream_repo=https://github.com/apalis-dev/apalis
+upstream_buggy_commit=9179240cc8daf300bf2652a17e40e98b2bb624f4
+upstream_fix_commit=885ff132e72e93e72fe1cc435e74e60f72c6b153
+hidden_tests=16 (9 upstream + 7 original)

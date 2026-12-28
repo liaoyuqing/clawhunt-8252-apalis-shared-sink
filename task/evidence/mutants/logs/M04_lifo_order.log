@@ -1,0 +1,63 @@
+
+running 16 tests
+test close_delivers_task_buffered_during_contention ... ok
+test close_delivers_task_without_contention ... ok
+test close_drains_multiple_buffered_tasks_in_fifo_order ... FAILED
+test close_preserves_buffer_while_backend_is_pending ... ok
+test close_propagates_buffer_drain_error ... ok
+test close_propagates_inner_start_send_error ... ok
+test close_retains_buffered_tasks_while_backend_pending ... FAILED
+test empty_flush_and_close_do_not_require_backend_readiness ... ok
+test flush_delivers_task_buffered_during_contention ... ok
+test flush_delivers_task_without_contention ... ok
+test flush_drains_multiple_buffered_tasks_in_fifo_order ... FAILED
+test flush_preserves_buffer_while_backend_is_pending ... ok
+test flush_propagates_buffer_drain_error ... ok
+test flush_propagates_inner_start_send_error ... ok
+test flush_retains_buffered_tasks_while_backend_pending ... FAILED
+test poll_ready_flushes_previously_buffered_task ... ok
+
+failures:
+
+---- close_drains_multiple_buffered_tasks_in_fifo_order stdout ----
+
+thread 'close_drains_multiple_buffered_tasks_in_fifo_order' panicked at apalis-core/tests/zz_hidden_shared_sink.rs:361:5:
+assertion `left == right` failed: buffered tasks must be delivered exactly once, in FIFO order
+  left: [1002, 10, 9]
+ right: [9, 10, 1002]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- close_retains_buffered_tasks_while_backend_pending stdout ----
+
+thread 'close_retains_buffered_tasks_while_backend_pending' panicked at apalis-core/tests/zz_hidden_shared_sink.rs:361:5:
+assertion `left == right` failed: buffered tasks must be delivered exactly once, in FIFO order
+  left: [14, 13]
+ right: [13, 14]
+
+---- flush_drains_multiple_buffered_tasks_in_fifo_order stdout ----
+
+thread 'flush_drains_multiple_buffered_tasks_in_fifo_order' panicked at apalis-core/tests/zz_hidden_shared_sink.rs:361:5:
+assertion `left == right` failed: buffered tasks must be delivered exactly once, in FIFO order
+  left: [1001, 8, 7]
+ right: [7, 8, 1001]
+
+---- flush_retains_buffered_tasks_while_backend_pending stdout ----
+
+thread 'flush_retains_buffered_tasks_while_backend_pending' panicked at apalis-core/tests/zz_hidden_shared_sink.rs:361:5:
+assertion `left == right` failed: buffered tasks must be delivered exactly once, in FIFO order
+  left: [12, 11]
+ right: [11, 12]
+
+
+failures:
+    close_drains_multiple_buffered_tasks_in_fifo_order
+    close_retains_buffered_tasks_while_backend_pending
+    flush_drains_multiple_buffered_tasks_in_fifo_order
+    flush_retains_buffered_tasks_while_backend_pending
+
+test result: FAILED. 12 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Compiling apalis-core v1.0.0 (/work/apalis-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.56s
+     Running tests/zz_hidden_shared_sink.rs (/target/debug/deps/zz_hidden_shared_sink-ea244632e857260f)
+error: test failed, to rerun pass `-p apalis-core --test zz_hidden_shared_sink`

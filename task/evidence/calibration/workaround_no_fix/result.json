@@ -1,0 +1,331 @@
+{
+  "submission": "E:\\AI接单\\Clawhunt-6\\delivery\\work\\8252\\grade-cache\\tmp\\samples-20261228-232147\\workaround_no_fix",
+  "graded_at": "2026-12-28T23:26:28.280224+00:00",
+  "image": "clawhunt-8252-env:1.0",
+  "static": {
+    "changed": [
+      "apalis-core/src/backend/ext/shared.rs"
+    ],
+    "added": [
+      "ROOT_CAUSE.md"
+    ],
+    "deleted": [],
+    "blockers": [],
+    "notes": [],
+    "regression_files": [],
+    "source_changed": true,
+    "source_churn": 1,
+    "in_scope": true
+  },
+  "baseline": {
+    "key": "b30dce451f90b13e05e6df4fa4ed0efdbb1565db6a4f0d29b2fdaa6640bbeed1",
+    "hidden_passed": 4,
+    "hidden_total": 16,
+    "hidden_failed": 12,
+    "hidden_failed_tests": [
+      "close_delivers_task_buffered_during_contention",
+      "close_drains_multiple_buffered_tasks_in_fifo_order",
+      "close_preserves_buffer_while_backend_is_pending",
+      "close_propagates_buffer_drain_error",
+      "close_propagates_inner_start_send_error",
+      "close_retains_buffered_tasks_while_backend_pending",
+      "flush_delivers_task_buffered_during_contention",
+      "flush_drains_multiple_buffered_tasks_in_fifo_order",
+      "flush_preserves_buffer_while_backend_is_pending",
+      "flush_propagates_buffer_drain_error",
+      "flush_propagates_inner_start_send_error",
+      "flush_retains_buffered_tasks_while_backend_pending"
+    ],
+    "existing_exit": 0,
+    "existing_passed": 23,
+    "clippy_shared_hits": [],
+    "fmt_exit": 0,
+    "seconds": {
+      "hidden": 50.69,
+      "existing": 64.14,
+      "clippy": 38.16,
+      "fmt": 3.66
+    }
+  },
+  "hidden": {
+    "exit": 101,
+    "seconds": 16.03,
+    "log": "submission-hidden.log",
+    "passed": 4,
+    "failed": 12,
+    "ignored": 0,
+    "failed_tests": [
+      "close_delivers_task_buffered_during_contention",
+      "close_drains_multiple_buffered_tasks_in_fifo_order",
+      "close_preserves_buffer_while_backend_is_pending",
+      "close_propagates_buffer_drain_error",
+      "close_propagates_inner_start_send_error",
+      "close_retains_buffered_tasks_while_backend_pending",
+      "flush_delivers_task_buffered_during_contention",
+      "flush_drains_multiple_buffered_tasks_in_fifo_order",
+      "flush_preserves_buffer_while_backend_is_pending",
+      "flush_propagates_buffer_drain_error",
+      "flush_propagates_inner_start_send_error",
+      "flush_retains_buffered_tasks_while_backend_pending"
+    ],
+    "tests": [
+      [
+        "close_delivers_task_buffered_during_contention",
+        "FAILED"
+      ],
+      [
+        "close_delivers_task_without_contention",
+        "ok"
+      ],
+      [
+        "close_drains_multiple_buffered_tasks_in_fifo_order",
+        "FAILED"
+      ],
+      [
+        "close_preserves_buffer_while_backend_is_pending",
+        "FAILED"
+      ],
+      [
+        "close_propagates_buffer_drain_error",
+        "FAILED"
+      ],
+      [
+        "close_propagates_inner_start_send_error",
+        "FAILED"
+      ],
+      [
+        "close_retains_buffered_tasks_while_backend_pending",
+        "FAILED"
+      ],
+      [
+        "empty_flush_and_close_do_not_require_backend_readiness",
+        "ok"
+      ],
+      [
+        "flush_delivers_task_buffered_during_contention",
+        "FAILED"
+      ],
+      [
+        "flush_delivers_task_without_contention",
+        "ok"
+      ],
+      [
+        "flush_drains_multiple_buffered_tasks_in_fifo_order",
+        "FAILED"
+      ],
+      [
+        "flush_preserves_buffer_while_backend_is_pending",
+        "FAILED"
+      ],
+      [
+        "flush_propagates_buffer_drain_error",
+        "FAILED"
+      ],
+      [
+        "flush_propagates_inner_start_send_error",
+        "FAILED"
+      ],
+      [
+        "flush_retains_buffered_tasks_while_backend_pending",
+        "FAILED"
+      ],
+      [
+        "poll_ready_flushes_previously_buffered_task",
+        "ok"
+      ]
+    ],
+    "results": [
+      {
+        "status": "FAILED",
+        "passed": 4,
+        "failed": 12,
+        "ignored": 0
+      }
+    ]
+  },
+  "existing": {
+    "exit": 0,
+    "seconds": 31.74,
+    "log": "submission-existing.log",
+    "passed": 23,
+    "failed": 0,
+    "ignored": 0,
+    "failed_tests": [],
+    "tests": [
+      [
+        "worker::ext::circuit_breaker::service::tests::test_circuit_breaker_config",
+        "ok"
+      ],
+      [
+        "macros::tests::test_explicit_false_flag",
+        "ok"
+      ],
+      [
+        "macros::tests::test_explicit_true_flag",
+        "ok"
+      ],
+      [
+        "task::metadata::tests::tracing_context_keeps_explicit_fields",
+        "ok"
+      ],
+      [
+        "macros::tests::test_clean_table_structure_with_example_flags",
+        "ok"
+      ],
+      [
+        "task::extensions::test_extensions",
+        "ok"
+      ],
+      [
+        "worker::ext::circuit_breaker::service::tests::test_circuit_states",
+        "ok"
+      ],
+      [
+        "worker::context::tests::test_worker_state_transitions",
+        "ok"
+      ],
+      [
+        "monitor::tests::shutdown_wakes_idle_workers",
+        "ok"
+      ],
+      [
+        "monitor::tests::signal_shutdown_drains_active_work_with_many_idle_workers",
+        "ok"
+      ],
+      [
+        "backend::ext::pipe::tests::dequeue_to_memory_worker",
+        "ok"
+      ],
+      [
+        "backend::ext::pipe::tests::basic_worker",
+        "ok"
+      ],
+      [
+        "worker::tests::basic_worker_stream",
+        "ok"
+      ],
+      [
+        "monitor::tests::basic_with_workers",
+        "ok"
+      ],
+      [
+        "worker::tests::basic_worker_run",
+        "ok"
+      ],
+      [
+        "backend::custom::tests::basic_custom_backend",
+        "ok"
+      ],
+      [
+        "worker::ext::circuit_breaker::tests::basic_worker",
+        "ok"
+      ],
+      [
+        "worker::tests::with_shutdown_signal",
+        "ok"
+      ],
+      [
+        "monitor::tests::test_monitor_register_multiple",
+        "ok"
+      ],
+      [
+        "backend::ext::poll_strategy::tests::basic_strategy_backend",
+        "ok"
+      ],
+      [
+        "monitor::tests::test_monitor_run",
+        "ok"
+      ],
+      [
+        "worker::ext::long_running::tests::basic_worker",
+        "ok"
+      ],
+      [
+        "backend::ext::poll_strategy::tests::custom_strategy_backend",
+        "ok"
+      ]
+    ],
+    "results": [
+      {
+        "status": "ok",
+        "passed": 23,
+        "failed": 0,
+        "ignored": 0
+      }
+    ]
+  },
+  "regression": {
+    "files": [],
+    "submission": [],
+    "submission_second": [],
+    "baseline": []
+  },
+  "style_runs": {
+    "fmt_exit": 0,
+    "fmt_log": "submission-fmt.log",
+    "clippy_shared_hits": [],
+    "clippy_regression_hits": [],
+    "clippy_log": "submission-clippy.log"
+  },
+  "blockers": [],
+  "scores": {
+    "code_quality": {
+      "score": 0.0,
+      "max": 40,
+      "hidden_ratio_points": 0.0,
+      "existing_suite_points": 0.0,
+      "root_cause_report_points": 0.0,
+      "report_checks": {
+        "sections": true,
+        "poll_flush": true,
+        "poll_close": true,
+        "buffer_not_drained": true,
+        "contention_lock": true,
+        "start_send_buffers": true,
+        "poll_ready_path": true,
+        "fix_pending_error": true,
+        "verification_real": true
+      }
+    },
+    "test_quality": {
+      "score": 0.0,
+      "max": 30,
+      "parts": {
+        "files": 0.0,
+        "baseline_fail": 0.0,
+        "coverage": 0.0,
+        "determinism": 0.0
+      },
+      "detail": {}
+    },
+    "scope": {
+      "score": 0.0,
+      "max": 15,
+      "source_churn_lines": 1,
+      "in_scope": true
+    },
+    "code_style": {
+      "score": 0.0,
+      "max": 15,
+      "detail": {
+        "fmt_ok": true,
+        "clippy_ok": true,
+        "baseline_shared_clippy_hits": 0,
+        "submission_shared_clippy_hits": 0,
+        "submission_regression_clippy_hits": 0
+      }
+    }
+  },
+  "validity_gate": {
+    "baseline_hidden_passed": 4,
+    "submission_hidden_passed": 4,
+    "baseline_hidden_total": 16,
+    "submission_hidden_total": 16,
+    "improved": false,
+    "gate_zeroed": true
+  },
+  "total": 0.0,
+  "passed": false,
+  "seconds": 69.5,
+  "logs_dir": "E:\\AI接单\\Clawhunt-6\\delivery\\work\\8252\\task\\evidence\\calibration\\workaround_no_fix\\logs"
+}

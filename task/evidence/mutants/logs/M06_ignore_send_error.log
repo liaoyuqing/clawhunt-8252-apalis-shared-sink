@@ -1,0 +1,43 @@
+
+running 16 tests
+test close_delivers_task_buffered_during_contention ... ok
+test close_delivers_task_without_contention ... ok
+test close_drains_multiple_buffered_tasks_in_fifo_order ... ok
+test close_preserves_buffer_while_backend_is_pending ... ok
+test close_propagates_buffer_drain_error ... ok
+test close_propagates_inner_start_send_error ... FAILED
+test close_retains_buffered_tasks_while_backend_pending ... ok
+test empty_flush_and_close_do_not_require_backend_readiness ... ok
+test flush_delivers_task_buffered_during_contention ... ok
+test flush_delivers_task_without_contention ... ok
+test flush_drains_multiple_buffered_tasks_in_fifo_order ... ok
+test flush_preserves_buffer_while_backend_is_pending ... ok
+test flush_propagates_buffer_drain_error ... ok
+test flush_propagates_inner_start_send_error ... FAILED
+test flush_retains_buffered_tasks_while_backend_pending ... ok
+test poll_ready_flushes_previously_buffered_task ... ok
+
+failures:
+
+---- close_propagates_inner_start_send_error stdout ----
+
+thread 'close_propagates_inner_start_send_error' panicked at apalis-core/tests/zz_hidden_shared_sink.rs:479:5:
+flush/close must propagate an inner start_send error
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- flush_propagates_inner_start_send_error stdout ----
+
+thread 'flush_propagates_inner_start_send_error' panicked at apalis-core/tests/zz_hidden_shared_sink.rs:479:5:
+flush/close must propagate an inner start_send error
+
+
+failures:
+    close_propagates_inner_start_send_error
+    flush_propagates_inner_start_send_error
+
+test result: FAILED. 14 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Compiling apalis-core v1.0.0 (/work/apalis-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.92s
+     Running tests/zz_hidden_shared_sink.rs (/target/debug/deps/zz_hidden_shared_sink-ea244632e857260f)
+error: test failed, to rerun pass `-p apalis-core --test zz_hidden_shared_sink`

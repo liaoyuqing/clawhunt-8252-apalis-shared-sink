@@ -1,0 +1,15 @@
+
+running 7 tests
+test close_delivers_buffered_tasks_under_contention ... ok
+test close_propagates_inner_send_error ... ok
+test empty_flush_and_close_do_not_require_inner_sink_readiness ... ok
+test flush_delivers_buffered_tasks_in_order_under_contention ... ok
+test flush_propagates_inner_readiness_error ... ok
+test pending_inner_readiness_keeps_buffered_task_for_a_later_flush ... ok
+test poll_ready_still_drains_previously_buffered_tasks ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Compiling apalis-core v1.0.0 (/work/apalis-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.25s
+     Running tests/regression_shared_buffer.rs (/target/debug/deps/regression_shared_buffer-58f28402fdd6658c)

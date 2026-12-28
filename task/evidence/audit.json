@@ -1,0 +1,66 @@
+{
+  "generated_at": "2026-12-28T23:38:34.465199+00:00",
+  "all_ok": true,
+  "checks": [
+    {
+      "check": "baseline_has_no_fix_or_hidden_answers",
+      "ok": true,
+      "detail": "marker hits: []"
+    },
+    {
+      "check": "baseline_tests_dir_absent",
+      "ok": true,
+      "detail": "apalis-core/tests must not exist in the baseline snapshot"
+    },
+    {
+      "check": "hidden_suite_size",
+      "ok": true,
+      "detail": "16 #[test] functions (expect 16)"
+    },
+    {
+      "check": "hidden_has_upstream_and_extras",
+      "ok": true,
+      "detail": "9 upstream + 7 extra tests present"
+    },
+    {
+      "check": "license_present",
+      "ok": true,
+      "detail": "upstream MIT LICENSE retained in environment/repo"
+    },
+    {
+      "check": "required_files_present",
+      "ok": true,
+      "detail": "missing: []"
+    },
+    {
+      "check": "six_calibration_samples",
+      "ok": true,
+      "detail": "6 samples"
+    },
+    {
+      "check": "ten_mutants",
+      "ok": true,
+      "detail": "10 mutants"
+    },
+    {
+      "check": "secret_scan_clean",
+      "ok": true,
+      "detail": "0 hits: []"
+    },
+    {
+      "check": "upstream_snapshot_secret_scan_clean",
+      "ok": true,
+      "detail": "0 hits: []"
+    },
+    {
+      "check": "no_steering_files_in_task_tree",
+      "ok": true,
+      "detail": "found under task/: []; steering files live in work/8252 outside the published task tree"
+    },
+    {
+      "check": "validity_gate_documented",
+      "ok": true,
+      "detail": "rubric.md documents the baseline-improvement gate"
+    }
+  ]
+}

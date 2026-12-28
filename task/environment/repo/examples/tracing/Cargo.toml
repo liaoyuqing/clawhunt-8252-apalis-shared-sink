@@ -1,0 +1,30 @@
+[package]
+name = "tracing-example"
+version = "0.1.0"
+authors = ["Njuguna Mureithi <mureithinjuguna@gmail.com>"]
+edition = "2018"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+anyhow = "1"
+apalis = { path = "../../apalis", features = ["opentelemetry"] }
+serde = "1"
+tokio = { version = "1", features = ["full"] }
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
+email-service = { path = "../email-service" }
+futures = "0.3"
+opentelemetry = { version = "0.33.1", default-features = false, features = [
+    "trace",
+] }
+opentelemetry_sdk = { version = "0.33.1", default-features = false, features = [
+    "trace",
+] }
+tracing-opentelemetry = { version = "0.34.0", default-features = false }
+
+
+[dependencies.tracing]
+default-features = false
+version = "0.1"
+features = ["attributes"]
+
+

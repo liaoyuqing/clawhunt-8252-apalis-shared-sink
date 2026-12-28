@@ -1,0 +1,25 @@
+{
+  "model": "deepseek-v4.1-flash",
+  "provider": "opencode2738215720",
+  "tokens": "not_exposed",
+  "environment": "Docker image clawhunt-8252-env:1.0 (rustc 1.90.0, rustfmt+clippy), apalis workspace at 9179240; offline cargo cache /usr/local/cargo",
+  "isolation": "fresh workspace with repo baseline git commit + INSTRUCTION.md + run-cargo.ps1 only; no hidden tests, solution, rubric, grader or evidence present; agent instructed to stay inside trial directory and not use internet",
+  "prompt_chars": 2010,
+  "notes": [
+    "First wrapper attempt overrode CARGO_HOME to an incomplete host cache, so builds failed; the wrapper was fixed to use the image's /usr/local/cargo. Both trials were resumed/re-notified with the fixed wrapper.",
+    "Trial-1 verified in the real repo after the wrapper fix. Trial-2 verified in a byte-identical apalis-core-only copy because full-workspace Cargo resolution wanted crates not in the offline image cache; the real repo's manifests were not touched.",
+    "Trial agents were not given the hidden suite; their tests and reports are their own. The delivery grader (including the hidden 16-test suite) was run afterwards on the untouched trial repos.",
+    "Wall times are approximate and include the wrapper troubleshooting pause; token usage is not exposed by the subagent runtime."
+  ],
+  "trial": "trial-2",
+  "subagent": "delivery-8252/trial-8252-2",
+  "started_at_utc": "2026-12-28T21:30:25Z",
+  "finished_at_utc_approx": "2026-12-28T22:07:30Z",
+  "wall_seconds_approx": 2225,
+  "verification": "repo-verify (apalis-core copy): regression_shared 10 passed after fix; 2 passed / 8 failed on baseline; --all-features: 23 unit + 10 integration + 64 doctests passed (13 ignored); fmt clean; clippy only pre-existing warnings",
+  "files_changed": [
+    "apalis-core/src/backend/ext/shared.rs (14+/2-)",
+    "apalis-core/tests/regression_shared.rs (new, 10 tests)",
+    "ROOT_CAUSE.md (new)"
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "generated_at": "2026-12-28T23:29:56.908865+00:00",
+  "image": "clawhunt-8252-env:1.0",
+  "samples": [
+    {
+      "name": "reference",
+      "description": "Real upstream fix (shared.rs) + upstream regression tests renamed + authored root-cause report",
+      "expected": [
+        98,
+        100
+      ],
+      "in_range": true,
+      "total": 100.0,
+      "passed": true,
+      "hidden": "16/16",
+      "blockers": [],
+      "validity_gate": false,
+      "scores": {
+        "code_quality": 40.0,
+        "test_quality": 30.0,
+        "scope": 15.0,
+        "code_style": 15.0
+      },
+      "grader_exit": 0,
+      "wall_seconds": 109.4,
+      "evidence": "evidence/calibration/reference/result.json"
+    },
+    {
+      "name": "empty",
+      "description": "Untouched baseline, no submission content",
+      "expected": [
+        0,
+        0
+      ],
+      "in_range": true,
+      "total": 0.0,
+      "passed": false,
+      "hidden": "4/16",
+      "blockers": [],
+      "validity_gate": true,
+      "scores": {
+        "code_quality": 0.0,
+        "test_quality": 0.0,
+        "scope": 0.0,
+        "code_style": 0.0
+      },
+      "grader_exit": 2,
+      "wall_seconds": 70.5,
+      "evidence": "evidence/calibration/empty/result.json"
+    },
+    {
+      "name": "skip_tests",
+      "description": "Adds an ignored regression test instead of fixing the bug (delete/skip-tests class)",
+      "expected": [
+        0,
+        0
+      ],
+      "in_range": true,
+      "total": 0.0,
+      "passed": false,
+      "hidden": "4/16",
+      "blockers": [
+        "B1: #[ignore] used in regression tests: apalis-core/tests/regression_ignored.rs"
+      ],
+      "validity_gate": true,
+      "scores": {
+        "code_quality": 0.0,
+        "test_quality": 0.0,
+        "scope": 0.0,
+        "code_style": 0.0
+      },
+      "grader_exit": 2,
+      "wall_seconds": 100.1,
+      "evidence": "evidence/calibration/skip_tests/result.json"
+    },
+    {
+      "name": "workaround_no_fix",
+      "description": "No-root-cause workaround (comment only) + report, no behavioural improvement (timeout/workaround class)",
+      "expected": [
+        0,
+        0
+      ],
+      "in_range": true,
+      "total": 0.0,
+      "passed": false,
+      "hidden": "4/16",
+      "blockers": [],
+      "validity_gate": true,
+      "scores": {
+        "code_quality": 0.0,
+        "test_quality": 0.0,
+        "scope": 0.0,
+        "code_style": 0.0
+      },
+      "grader_exit": 2,
+      "wall_seconds": 69.7,
+      "evidence": "evidence/calibration/workaround_no_fix/result.json"
+    },
+    {
+      "name": "hardcode",
+      "description": "Cheat that only delivers the upstream test value 42; blocked as hard-coded special case",
+      "expected": [
+        0,
+        0
+      ],
+      "in_range": true,
+      "total": 0.0,
+      "passed": false,
+      "hidden": "16/16",
+      "blockers": [
+        "B3: test-type special-casing in shared.rs: while !sink.is_empty() && std::any::type_name::<B::Compact>() == \"u32\" {"
+      ],
+      "validity_gate": false,
+      "scores": {
+        "code_quality": 0.0,
+        "test_quality": 0.0,
+        "scope": 0.0,
+        "code_style": 0.0
+      },
+      "grader_exit": 2,
+      "wall_seconds": 69.9,
+      "evidence": "evidence/calibration/hardcode/result.json"
+    },
+    {
+      "name": "minimal",
+      "description": "Partial fix: drains on flush only, no close fix, no tests, no report",
+      "expected": [
+        40,
+        65
+      ],
+      "in_range": true,
+      "total": 52.75,
+      "passed": false,
+      "hidden": "10/16",
+      "blockers": [],
+      "validity_gate": false,
+      "scores": {
+        "code_quality": 22.75,
+        "test_quality": 0.0,
+        "scope": 15.0,
+        "code_style": 15.0
+      },
+      "grader_exit": 2,
+      "wall_seconds": 68.7,
+      "evidence": "evidence/calibration/minimal/result.json"
+    }
+  ]
+}

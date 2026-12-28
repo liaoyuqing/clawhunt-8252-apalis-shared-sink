@@ -1,0 +1,56 @@
+
+running 7 tests
+test close_delivers_buffered_tasks_under_contention ... FAILED
+test close_propagates_inner_send_error ... FAILED
+test empty_flush_and_close_do_not_require_inner_sink_readiness ... ok
+test flush_delivers_buffered_tasks_in_order_under_contention ... FAILED
+test flush_propagates_inner_readiness_error ... FAILED
+test pending_inner_readiness_keeps_buffered_task_for_a_later_flush ... FAILED
+test poll_ready_still_drains_previously_buffered_tasks ... ok
+
+failures:
+
+---- close_delivers_buffered_tasks_under_contention stdout ----
+
+thread 'close_delivers_buffered_tasks_under_contention' panicked at apalis-core/tests/regression_shared_buffer.rs:269:5:
+assertion `left == right` failed
+  left: []
+ right: [10, 11]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- close_propagates_inner_send_error stdout ----
+
+thread 'close_propagates_inner_send_error' panicked at apalis-core/tests/regression_shared_buffer.rs:350:5:
+assertion failed: matches!(writer.poll_close_unpin(&mut cx), Poll::Ready(Err(TestError::Send)))
+
+---- flush_delivers_buffered_tasks_in_order_under_contention stdout ----
+
+thread 'flush_delivers_buffered_tasks_in_order_under_contention' panicked at apalis-core/tests/regression_shared_buffer.rs:238:5:
+assertion `left == right` failed
+  left: []
+ right: [1, 2, 3]
+
+---- flush_propagates_inner_readiness_error stdout ----
+
+thread 'flush_propagates_inner_readiness_error' panicked at apalis-core/tests/regression_shared_buffer.rs:324:5:
+assertion failed: matches!(writer.poll_flush_unpin(&mut cx), Poll::Ready(Err(TestError::Ready)))
+
+---- pending_inner_readiness_keeps_buffered_task_for_a_later_flush stdout ----
+
+thread 'pending_inner_readiness_keeps_buffered_task_for_a_later_flush' panicked at apalis-core/tests/regression_shared_buffer.rs:292:5:
+assertion failed: matches!(writer.poll_flush_unpin(&mut cx), Poll::Pending)
+
+
+failures:
+    close_delivers_buffered_tasks_under_contention
+    close_propagates_inner_send_error
+    flush_delivers_buffered_tasks_in_order_under_contention
+    flush_propagates_inner_readiness_error
+    pending_inner_readiness_keeps_buffered_task_for_a_later_flush
+
+test result: FAILED. 2 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Compiling apalis-core v1.0.0 (/work/apalis-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.72s
+     Running tests/regression_shared_buffer.rs (/target/debug/deps/regression_shared_buffer-58f28402fdd6658c)
+error: test failed, to rerun pass `-p apalis-core --test regression_shared_buffer`

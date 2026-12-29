@@ -1,6 +1,6 @@
 {
-  "submission": "E:\\AI接单\\Clawhunt-6\\delivery\\work\\8252\\grade-cache\\tmp\\samples-20261228-232147\\empty",
-  "graded_at": "2026-12-28T23:23:37.128389+00:00",
+  "submission": "E:\\AI接单\\Clawhunt-6\\delivery\\work\\8252\\grade-cache\\tmp\\samples-20261228-235830\\empty",
+  "graded_at": "2026-12-29T00:01:35.039197+00:00",
   "image": "clawhunt-8252-env:1.0",
   "static": {
     "changed": [],
@@ -37,15 +37,15 @@
     "clippy_shared_hits": [],
     "fmt_exit": 0,
     "seconds": {
-      "hidden": 50.69,
-      "existing": 64.14,
-      "clippy": 38.16,
-      "fmt": 3.66
+      "hidden": 21.38,
+      "existing": 34.23,
+      "clippy": 27.14,
+      "fmt": 5.06
     }
   },
   "hidden": {
     "exit": 101,
-    "seconds": 17.54,
+    "seconds": 28.42,
     "log": "submission-hidden.log",
     "passed": 4,
     "failed": 12,
@@ -141,7 +141,7 @@
   },
   "existing": {
     "exit": 0,
-    "seconds": 30.74,
+    "seconds": 40.39,
     "log": "submission-existing.log",
     "passed": 23,
     "failed": 0,
@@ -165,11 +165,11 @@
         "ok"
       ],
       [
-        "task::extensions::test_extensions",
+        "macros::tests::test_clean_table_structure_with_example_flags",
         "ok"
       ],
       [
-        "macros::tests::test_clean_table_structure_with_example_flags",
+        "task::extensions::test_extensions",
         "ok"
       ],
       [
@@ -189,11 +189,11 @@
         "ok"
       ],
       [
-        "backend::ext::pipe::tests::dequeue_to_memory_worker",
+        "backend::ext::pipe::tests::basic_worker",
         "ok"
       ],
       [
-        "backend::ext::pipe::tests::basic_worker",
+        "backend::ext::pipe::tests::dequeue_to_memory_worker",
         "ok"
       ],
       [
@@ -250,6 +250,7 @@
       }
     ]
   },
+  "existing_retried": false,
   "regression": {
     "files": [],
     "submission": [],
@@ -306,6 +307,6 @@
   },
   "total": 0.0,
   "passed": false,
-  "seconds": 70.29,
+  "seconds": 95.63,
   "logs_dir": "E:\\AI接单\\Clawhunt-6\\delivery\\work\\8252\\task\\evidence\\calibration\\empty\\logs"
 }

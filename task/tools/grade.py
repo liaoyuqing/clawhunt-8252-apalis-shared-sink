@@ -198,7 +198,12 @@ def probe_baseline(runner: Runner, tmp_root: Path):
     stage_hidden(work)
     hidden = summarize_run(runner.run(work, f"cargo test -p apalis-core --features shared --test {HIDDEN_TARGET} -- --test-threads=1", "baseline-hidden.log"))
     unstage_hidden(work)
-    existing = summarize_run(runner.run(work, "cargo test -p apalis-core --all-features --lib", "baseline-existing.log"))
+    existing_run = runner.run(work, "cargo test -p apalis-core --all-features --lib", "baseline-existing.log")
+    if existing_run["exit"] != 0:
+        # The upstream suite contains a timing-sensitive test (monitor::tests::test_monitor_run).
+        # Retry once so a transient flake does not change the baseline probe.
+        existing_run = runner.run(work, "cargo test -p apalis-core --all-features --lib", "baseline-existing-retry.log")
+    existing = summarize_run(existing_run)
     clippy_raw = runner.run(work, "cargo clippy -p apalis-core --all-features --tests --message-format=short", "baseline-clippy.log")
     shared_hits, _ = clippy_hits(clippy_raw["output"])
     fmt = runner.run(work, "cargo fmt -p apalis-core -- --check", "baseline-fmt.log")
@@ -382,9 +387,18 @@ def grade(args):
     unstage_hidden(work_sub)
     if not hidden["results"]:
         blockers.append({"code": "B7", "message": "hidden behavioural suite did not compile/run (no test result line)"})
-    existing = summarize_run(runner.run(work_sub, "cargo test -p apalis-core --all-features --lib",
-                                        "submission-existing.log"))
+    existing_run = runner.run(work_sub, "cargo test -p apalis-core --all-features --lib",
+                              "submission-existing.log")
+    existing_retried = False
+    if existing_run["exit"] != 0:
+        # Retry once: apalis-core has a timing-sensitive upstream test
+        # (monitor::tests::test_monitor_run) that can flake under load.
+        existing_retried = True
+        existing_run = runner.run(work_sub, "cargo test -p apalis-core --all-features --lib",
+                                  "submission-existing-retry.log")
+    existing = summarize_run(existing_run)
     report["existing"] = existing
+    report["existing_retried"] = existing_retried
     if existing["exit"] != 0 or existing["failed"] != 0:
         blockers.append({"code": "B4", "message": "existing apalis-core test suite fails after the change"})
 

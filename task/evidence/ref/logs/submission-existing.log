@@ -1,11 +1,11 @@
 
 running 23 tests
+test worker::ext::circuit_breaker::service::tests::test_circuit_breaker_config ... ok
 test macros::tests::test_explicit_false_flag ... ok
 test macros::tests::test_explicit_true_flag ... ok
-test worker::ext::circuit_breaker::service::tests::test_circuit_breaker_config ... ok
 test task::metadata::tests::tracing_context_keeps_explicit_fields ... ok
-test task::extensions::test_extensions ... ok
 test macros::tests::test_clean_table_structure_with_example_flags ... ok
+test task::extensions::test_extensions ... ok
 test worker::ext::circuit_breaker::service::tests::test_circuit_states ... ok
 test worker::context::tests::test_worker_state_transitions ... ok
 test monitor::tests::shutdown_wakes_idle_workers ... ok
@@ -24,39 +24,8 @@ test monitor::tests::test_monitor_run ... ok
 test backend::ext::poll_strategy::tests::custom_strategy_backend ... ok
 test worker::ext::long_running::tests::basic_worker ... ok
 
-test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.05s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.08s
 
-   Compiling proc-macro2 v1.0.107
-   Compiling quote v1.0.47
-   Compiling libc v0.2.190
-   Compiling syn v3.0.8
-   Compiling serde_core v1.0.229
-   Compiling errno v0.3.14
-   Compiling signal-hook-registry v1.4.8
-   Compiling tokio-macros v2.7.2
-   Compiling getrandom v0.4.3
-   Compiling mio v1.2.4
-   Compiling serde v1.0.229
-   Compiling crossbeam-utils v0.8.23
-   Compiling tokio v1.53.2
-   Compiling parking_lot_core v0.9.12
-   Compiling futures-macro v0.3.34
-   Compiling serde_derive v1.0.229
-   Compiling syn v2.0.119
-   Compiling sha1_smol v1.0.1
-   Compiling futures-util v0.3.34
-   Compiling uuid v1.28.0
-   Compiling tokio-util v0.7.20
-   Compiling pin-project-internal v1.1.13
-   Compiling rand v0.10.3
-   Compiling thiserror-impl v2.0.21
-   Compiling litrs v1.0.0
-   Compiling tower v0.5.3
-   Compiling thiserror v2.0.21
-   Compiling dashmap v6.2.1
-   Compiling document-features v0.2.12
-   Compiling ulid v3.0.0
-   Compiling pin-project v1.1.13
    Compiling apalis-core v1.0.0 (/work/apalis-core)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 50.93s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 29.60s
      Running unittests src/lib.rs (/target/debug/deps/apalis_core-c7778ba15b118ed0)

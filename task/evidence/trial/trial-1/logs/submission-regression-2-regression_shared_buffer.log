@@ -10,5 +10,5 @@ test poll_ready_still_drains_previously_buffered_tasks ... ok
 
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.75s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.92s
      Running tests/regression_shared_buffer.rs (/target/debug/deps/regression_shared_buffer-58f28402fdd6658c)

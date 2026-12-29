@@ -1,7 +1,7 @@
 
 running 23 tests
-test worker::ext::circuit_breaker::service::tests::test_circuit_breaker_config ... ok
 test macros::tests::test_explicit_false_flag ... ok
+test worker::ext::circuit_breaker::service::tests::test_circuit_breaker_config ... ok
 test macros::tests::test_explicit_true_flag ... ok
 test task::metadata::tests::tracing_context_keeps_explicit_fields ... ok
 test macros::tests::test_clean_table_structure_with_example_flags ... ok
@@ -21,11 +21,11 @@ test worker::tests::with_shutdown_signal ... ok
 test monitor::tests::test_monitor_register_multiple ... ok
 test backend::ext::poll_strategy::tests::basic_strategy_backend ... ok
 test monitor::tests::test_monitor_run ... ok
-test worker::ext::long_running::tests::basic_worker ... ok
 test backend::ext::poll_strategy::tests::custom_strategy_backend ... ok
+test worker::ext::long_running::tests::basic_worker ... ok
 
-test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.06s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.04s
 
    Compiling apalis-core v1.0.0 (/work/apalis-core)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.82s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.36s
      Running unittests src/lib.rs (/target/debug/deps/apalis_core-c7778ba15b118ed0)

@@ -1,6 +1,6 @@
 {
-  "submission": "E:\\AI接单\\Clawhunt-6\\delivery\\work\\8252\\grade-cache\\tmp\\samples-20261228-232147\\hardcode",
-  "graded_at": "2026-12-28T23:27:38.300776+00:00",
+  "submission": "E:\\AI接单\\Clawhunt-6\\delivery\\work\\8252\\grade-cache\\tmp\\samples-20261228-235830\\hardcode",
+  "graded_at": "2026-12-29T00:07:21.476285+00:00",
   "image": "clawhunt-8252-env:1.0",
   "static": {
     "changed": [
@@ -44,15 +44,15 @@
     "clippy_shared_hits": [],
     "fmt_exit": 0,
     "seconds": {
-      "hidden": 50.69,
-      "existing": 64.14,
-      "clippy": 38.16,
-      "fmt": 3.66
+      "hidden": 21.38,
+      "existing": 34.23,
+      "clippy": 27.14,
+      "fmt": 5.06
     }
   },
   "hidden": {
     "exit": 0,
-    "seconds": 16.43,
+    "seconds": 20.59,
     "log": "submission-hidden.log",
     "passed": 16,
     "failed": 0,
@@ -135,7 +135,7 @@
   },
   "existing": {
     "exit": 0,
-    "seconds": 31.34,
+    "seconds": 34.16,
     "log": "submission-existing.log",
     "passed": 23,
     "failed": 0,
@@ -227,11 +227,11 @@
         "ok"
       ],
       [
-        "worker::ext::long_running::tests::basic_worker",
+        "backend::ext::poll_strategy::tests::custom_strategy_backend",
         "ok"
       ],
       [
-        "backend::ext::poll_strategy::tests::custom_strategy_backend",
+        "worker::ext::long_running::tests::basic_worker",
         "ok"
       ]
     ],
@@ -244,6 +244,7 @@
       }
     ]
   },
+  "existing_retried": false,
   "regression": {
     "files": [],
     "submission": [],
@@ -305,6 +306,6 @@
   },
   "total": 0.0,
   "passed": false,
-  "seconds": 69.74,
+  "seconds": 76.88,
   "logs_dir": "E:\\AI接单\\Clawhunt-6\\delivery\\work\\8252\\task\\evidence\\calibration\\hardcode\\logs"
 }

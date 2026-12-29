@@ -13,6 +13,11 @@ rc_hidden=$?
 echo '=== existing apalis-core unit tests ==='
 cargo test -p apalis-core --all-features --lib
 rc_lib=$?
+if [ "$rc_lib" -ne 0 ]; then
+  echo '=== retrying existing unit tests once (known upstream timing-sensitive test) ==='
+  cargo test -p apalis-core --all-features --lib
+  rc_lib=$?
+fi
 
 echo "rc_hidden=$rc_hidden rc_lib=$rc_lib"
 if [ "$rc_hidden" -eq 0 ] && [ "$rc_lib" -eq 0 ]; then

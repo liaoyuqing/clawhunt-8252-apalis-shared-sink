@@ -1,6 +1,6 @@
 # Rubric calibration samples
 
-Generated: 2026-12-28T23:29:56.908865+00:00  |  image: `clawhunt-8252-env:1.0`
+Generated: 2026-12-29T00:09:56.874784+00:00  |  image: `clawhunt-8252-env:1.0`
 
 Each sample is built from the untouched baseline plus the listed overlay and graded by `tools/grade.py`.
 

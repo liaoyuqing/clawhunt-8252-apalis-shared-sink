@@ -1,6 +1,6 @@
 {
-  "submission": "E:\\AI接单\\Clawhunt-6\\delivery\\work\\8252\\grade-cache\\tmp\\samples-20261228-232147\\minimal",
-  "graded_at": "2026-12-28T23:28:48.413776+00:00",
+  "submission": "E:\\AI接单\\Clawhunt-6\\delivery\\work\\8252\\grade-cache\\tmp\\samples-20261228-235830\\minimal",
+  "graded_at": "2026-12-29T00:08:38.885750+00:00",
   "image": "clawhunt-8252-env:1.0",
   "static": {
     "changed": [
@@ -39,15 +39,15 @@
     "clippy_shared_hits": [],
     "fmt_exit": 0,
     "seconds": {
-      "hidden": 50.69,
-      "existing": 64.14,
-      "clippy": 38.16,
-      "fmt": 3.66
+      "hidden": 21.38,
+      "existing": 34.23,
+      "clippy": 27.14,
+      "fmt": 5.06
     }
   },
   "hidden": {
     "exit": 101,
-    "seconds": 16.21,
+    "seconds": 16.89,
     "log": "submission-hidden.log",
     "passed": 10,
     "failed": 6,
@@ -137,7 +137,7 @@
   },
   "existing": {
     "exit": 0,
-    "seconds": 30.58,
+    "seconds": 36.41,
     "log": "submission-existing.log",
     "passed": 23,
     "failed": 0,
@@ -145,7 +145,7 @@
     "failed_tests": [],
     "tests": [
       [
-        "macros::tests::test_explicit_false_flag",
+        "macros::tests::test_explicit_true_flag",
         "ok"
       ],
       [
@@ -153,7 +153,7 @@
         "ok"
       ],
       [
-        "macros::tests::test_explicit_true_flag",
+        "macros::tests::test_explicit_false_flag",
         "ok"
       ],
       [
@@ -161,11 +161,11 @@
         "ok"
       ],
       [
-        "task::extensions::test_extensions",
+        "macros::tests::test_clean_table_structure_with_example_flags",
         "ok"
       ],
       [
-        "macros::tests::test_clean_table_structure_with_example_flags",
+        "task::extensions::test_extensions",
         "ok"
       ],
       [
@@ -246,6 +246,7 @@
       }
     ]
   },
+  "existing_retried": false,
   "regression": {
     "files": [],
     "submission": [],
@@ -308,6 +309,6 @@
   },
   "total": 52.75,
   "passed": false,
-  "seconds": 68.5,
+  "seconds": 78.0,
   "logs_dir": "E:\\AI接单\\Clawhunt-6\\delivery\\work\\8252\\task\\evidence\\calibration\\minimal\\logs"
 }

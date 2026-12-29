@@ -1,6 +1,6 @@
 ========================================================================
-submission: E:\AI�ӵ�\Clawhunt-6\delivery\work\8252\grade-cache\tmp\samples-20261228-232147\minimal
-hidden behavioural suite: 10/16 passed, failed=6, exit=101, 16.21s
+submission: E:\AI�ӵ�\Clawhunt-6\delivery\work\8252\grade-cache\tmp\samples-20261228-235830\minimal
+hidden behavioural suite: 10/16 passed, failed=6, exit=101, 16.89s
   failed: close_delivers_task_buffered_during_contention, close_drains_multiple_buffered_tasks_in_fifo_order, close_preserves_buffer_while_backend_is_pending, close_propagates_buffer_drain_error, close_propagates_inner_start_send_error, close_retains_buffered_tasks_while_backend_pending
 baseline probe: hidden 4/16, existing exit=0, fmt exit=0
 existing apalis-core tests: passed=23 failed=0 exit=0
@@ -8,5 +8,5 @@ existing apalis-core tests: passed=23 failed=0 exit=0
   test_quality     0.00 / 30
   scope           15.00 / 15
   code_style      15.00 / 15
-TOTAL 52.75 / 100 -> FAIL (68.5s)
+TOTAL 52.75 / 100 -> FAIL (78.0s)
 ========================================================================

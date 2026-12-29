@@ -99,9 +99,9 @@ failures:
     flush_propagates_inner_start_send_error
     flush_retains_buffered_tasks_while_backend_pending
 
-test result: FAILED. 4 passed; 12 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 4 passed; 12 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
    Compiling apalis-core v1.0.0 (/work/apalis-core)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.44s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 27.40s
      Running tests/zz_hidden_shared_sink.rs (/target/debug/deps/zz_hidden_shared_sink-ea244632e857260f)
 error: test failed, to rerun pass `-p apalis-core --test zz_hidden_shared_sink`

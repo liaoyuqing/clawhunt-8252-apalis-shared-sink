@@ -4,5 +4,5 @@ test flush_and_close_deliver_buffered_tasks ... ignored
 
 test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.33s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.10s
      Running tests/regression_ignored.rs (/target/debug/deps/regression_ignored-a76babfa91aebd1e)

@@ -14,5 +14,5 @@ test poll_ready_still_drains_buffered_tasks ... ok
 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
    Compiling apalis-core v1.0.0 (/work/apalis-core)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.36s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.29s
      Running tests/regression_shared.rs (/target/debug/deps/regression_shared-bccc4a0e530f005d)

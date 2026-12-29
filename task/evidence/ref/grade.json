@@ -1,6 +1,6 @@
 {
   "submission": "E:\\AI接单\\Clawhunt-6\\delivery\\work\\8252\\ref-clean",
-  "graded_at": "2026-12-28T23:18:29.266468+00:00",
+  "graded_at": "2026-12-28T23:55:50.603462+00:00",
   "image": "clawhunt-8252-env:1.0",
   "static": {
     "changed": [
@@ -44,15 +44,15 @@
     "clippy_shared_hits": [],
     "fmt_exit": 0,
     "seconds": {
-      "hidden": 50.69,
-      "existing": 64.14,
-      "clippy": 38.16,
-      "fmt": 3.66
+      "hidden": 21.38,
+      "existing": 34.23,
+      "clippy": 27.14,
+      "fmt": 5.06
     }
   },
   "hidden": {
     "exit": 0,
-    "seconds": 51.34,
+    "seconds": 23.24,
     "log": "submission-hidden.log",
     "passed": 16,
     "failed": 0,
@@ -135,13 +135,17 @@
   },
   "existing": {
     "exit": 0,
-    "seconds": 62.85,
+    "seconds": 42.13,
     "log": "submission-existing.log",
     "passed": 23,
     "failed": 0,
     "ignored": 0,
     "failed_tests": [],
     "tests": [
+      [
+        "worker::ext::circuit_breaker::service::tests::test_circuit_breaker_config",
+        "ok"
+      ],
       [
         "macros::tests::test_explicit_false_flag",
         "ok"
@@ -151,19 +155,15 @@
         "ok"
       ],
       [
-        "worker::ext::circuit_breaker::service::tests::test_circuit_breaker_config",
-        "ok"
-      ],
-      [
         "task::metadata::tests::tracing_context_keeps_explicit_fields",
         "ok"
       ],
       [
-        "task::extensions::test_extensions",
+        "macros::tests::test_clean_table_structure_with_example_flags",
         "ok"
       ],
       [
-        "macros::tests::test_clean_table_structure_with_example_flags",
+        "task::extensions::test_extensions",
         "ok"
       ],
       [
@@ -244,6 +244,7 @@
       }
     ]
   },
+  "existing_retried": false,
   "regression": {
     "files": [
       "apalis-core/tests/regression_shared_sink.rs"
@@ -251,7 +252,7 @@
     "submission": [
       {
         "exit": 0,
-        "seconds": 16.87,
+        "seconds": 18.96,
         "log": "submission-regression-regression_shared_sink.log",
         "passed": 9,
         "failed": 0,
@@ -309,7 +310,7 @@
     "submission_second": [
       {
         "exit": 0,
-        "seconds": 8.64,
+        "seconds": 12.83,
         "log": "submission-regression-2-regression_shared_sink.log",
         "passed": 9,
         "failed": 0,
@@ -367,7 +368,7 @@
     "baseline": [
       {
         "exit": 101,
-        "seconds": 16.27,
+        "seconds": 31.6,
         "log": "baseline-regression-regression_shared_sink.log",
         "passed": 3,
         "failed": 6,
@@ -510,6 +511,6 @@
   },
   "total": 100.0,
   "passed": true,
-  "seconds": 197.74,
+  "seconds": 160.2,
   "logs_dir": "E:\\AI接单\\Clawhunt-6\\delivery\\work\\8252\\task\\evidence\\ref\\logs"
 }

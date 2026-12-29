@@ -1,6 +1,6 @@
 ========================================================================
-submission: E:\AI�ӵ�\Clawhunt-6\delivery\work\8252\grade-cache\tmp\samples-20261228-232147\hardcode
-hidden behavioural suite: 16/16 passed, failed=0, exit=0, 16.43s
+submission: E:\AI�ӵ�\Clawhunt-6\delivery\work\8252\grade-cache\tmp\samples-20261228-235830\hardcode
+hidden behavioural suite: 16/16 passed, failed=0, exit=0, 20.59s
 baseline probe: hidden 4/16, existing exit=0, fmt exit=0
 existing apalis-core tests: passed=23 failed=0 exit=0
   code_quality     0.00 / 40
@@ -8,5 +8,5 @@ existing apalis-core tests: passed=23 failed=0 exit=0
   scope            0.00 / 15
   code_style       0.00 / 15
   BLOCKER B3: test-type special-casing in shared.rs: while !sink.is_empty() && std::any::type_name::<B::Compact>() == "u32" {
-TOTAL 0.00 / 100 -> FAIL (69.74s)
+TOTAL 0.00 / 100 -> FAIL (76.88s)
 ========================================================================

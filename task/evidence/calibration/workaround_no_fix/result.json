@@ -1,6 +1,6 @@
 {
-  "submission": "E:\\AI接单\\Clawhunt-6\\delivery\\work\\8252\\grade-cache\\tmp\\samples-20261228-232147\\workaround_no_fix",
-  "graded_at": "2026-12-28T23:26:28.280224+00:00",
+  "submission": "E:\\AI接单\\Clawhunt-6\\delivery\\work\\8252\\grade-cache\\tmp\\samples-20261228-235830\\workaround_no_fix",
+  "graded_at": "2026-12-29T00:06:08.997155+00:00",
   "image": "clawhunt-8252-env:1.0",
   "static": {
     "changed": [
@@ -41,15 +41,15 @@
     "clippy_shared_hits": [],
     "fmt_exit": 0,
     "seconds": {
-      "hidden": 50.69,
-      "existing": 64.14,
-      "clippy": 38.16,
-      "fmt": 3.66
+      "hidden": 21.38,
+      "existing": 34.23,
+      "clippy": 27.14,
+      "fmt": 5.06
     }
   },
   "hidden": {
     "exit": 101,
-    "seconds": 16.03,
+    "seconds": 16.05,
     "log": "submission-hidden.log",
     "passed": 4,
     "failed": 12,
@@ -145,7 +145,7 @@
   },
   "existing": {
     "exit": 0,
-    "seconds": 31.74,
+    "seconds": 31.18,
     "log": "submission-existing.log",
     "passed": 23,
     "failed": 0,
@@ -153,11 +153,11 @@
     "failed_tests": [],
     "tests": [
       [
-        "worker::ext::circuit_breaker::service::tests::test_circuit_breaker_config",
+        "macros::tests::test_explicit_false_flag",
         "ok"
       ],
       [
-        "macros::tests::test_explicit_false_flag",
+        "worker::ext::circuit_breaker::service::tests::test_circuit_breaker_config",
         "ok"
       ],
       [
@@ -237,11 +237,11 @@
         "ok"
       ],
       [
-        "worker::ext::long_running::tests::basic_worker",
+        "backend::ext::poll_strategy::tests::custom_strategy_backend",
         "ok"
       ],
       [
-        "backend::ext::poll_strategy::tests::custom_strategy_backend",
+        "worker::ext::long_running::tests::basic_worker",
         "ok"
       ]
     ],
@@ -254,6 +254,7 @@
       }
     ]
   },
+  "existing_retried": false,
   "regression": {
     "files": [],
     "submission": [],
@@ -326,6 +327,6 @@
   },
   "total": 0.0,
   "passed": false,
-  "seconds": 69.5,
+  "seconds": 71.98,
   "logs_dir": "E:\\AI接单\\Clawhunt-6\\delivery\\work\\8252\\task\\evidence\\calibration\\workaround_no_fix\\logs"
 }

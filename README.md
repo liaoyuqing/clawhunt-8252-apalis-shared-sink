@@ -76,5 +76,8 @@ statement (AI training, evaluation, modification and redistribution permitted un
   `tools/grade.py` were verified with plain Docker (Linux containers).
 - The only available model route for trials was `deepseek-v4.1-flash`; both trials solved the task fully, so these
   results do not calibrate difficulty against flagship models.
+- The upstream `--lib` suite has one timing-sensitive test (`monitor::tests::test_monitor_run`) that was observed
+  to fail once in a probe under heavy load. `tools/grade.py` and `tests/test.sh` retry the existing-suite run once
+  before counting a failure; the task snapshot is otherwise unmodified.
 - Token usage of the trial agents is not exposed by the runtime and is recorded as `not_exposed`.
 - No real production data, personal data, credentials or paid content are used; the defect reproduces in memory.

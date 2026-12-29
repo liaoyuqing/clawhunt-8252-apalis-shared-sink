@@ -27,7 +27,7 @@ The failure is reproducible in `apalis-core` alone with an in-memory test backen
 
 ## Environment and commands
 
-- `cargo test -p apalis-core --all-features` must keep passing (existing unit tests).
+- `cargo test -p apalis-core --all-features` must keep passing (existing unit tests). One upstream timing-sensitive test (`monitor::tests::test_monitor_run`) can flake under load; the verifier retries the existing-suite run once before counting a failure.
 - `cargo test -p apalis-core --features shared --test regression_<name>` runs one of your test files.
 - `cargo fmt -p apalis-core -- --check` and `cargo clippy -p apalis-core --all-features --tests` should be clean for the files you touch.
 - Rust 1.90 is installed and the crate cache is prepared; the evaluation environment has no network. `/app` contains a baseline git commit, so `git diff` and `git stash` let you verify that your regression tests fail without the fix.

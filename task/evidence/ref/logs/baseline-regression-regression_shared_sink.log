@@ -55,6 +55,6 @@ failures:
 test result: FAILED. 3 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
    Compiling apalis-core v1.0.0 (/work/apalis-core)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.57s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 30.76s
      Running tests/regression_shared_sink.rs (/target/debug/deps/regression_shared_sink-910e4ebac22bda07)
 error: test failed, to rerun pass `-p apalis-core --test regression_shared_sink`

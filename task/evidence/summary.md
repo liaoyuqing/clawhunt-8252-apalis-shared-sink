@@ -1,6 +1,6 @@
 # Measured evidence summary
 
-Generated: 2026-12-28T23:38:49.984845+00:00
+Generated: 2026-12-29T00:17:13.697240+00:00
 
 ## Baseline vs reference (tools/grade.py)
 
@@ -9,7 +9,7 @@ Generated: 2026-12-28T23:38:49.984845+00:00
 | Baseline (untouched snapshot) | 0.0 / 100 | 4/16 | 23 pass / 0 fail | 0 | ZEROED | `evidence/baseline/` |
 | Reference fix | 100.0 / 100 | 16/16 | 23 pass / 0 fail | 0 | improved | `evidence/ref/` |
 
-Reference score breakdown: code quality 40.0/40, test quality 30.0/30, scope 15.0/15, style 15.0/15. Report checks: 9/9. Source diff churn: 30 lines. Reference run wall time: 197.74s.
+Reference score breakdown: code quality 40.0/40, test quality 30.0/30, scope 15.0/15, style 15.0/15. Report checks: 9/9. Source diff churn: 30 lines. Reference run wall time: 160.2s.
 
 ## Calibration samples (tools/calibrate.py)
 

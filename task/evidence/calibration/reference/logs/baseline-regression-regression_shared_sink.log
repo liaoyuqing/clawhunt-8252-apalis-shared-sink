@@ -52,9 +52,9 @@ failures:
     flush_preserves_buffer_while_backend_is_pending
     flush_propagates_buffer_drain_error
 
-test result: FAILED. 3 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 3 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
 
    Compiling apalis-core v1.0.0 (/work/apalis-core)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.33s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 42.57s
      Running tests/regression_shared_sink.rs (/target/debug/deps/regression_shared_sink-910e4ebac22bda07)
 error: test failed, to rerun pass `-p apalis-core --test regression_shared_sink`

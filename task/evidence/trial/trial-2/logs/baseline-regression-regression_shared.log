@@ -76,6 +76,6 @@ failures:
 test result: FAILED. 2 passed; 8 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
    Compiling apalis-core v1.0.0 (/work/apalis-core)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.46s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.09s
      Running tests/regression_shared.rs (/target/debug/deps/regression_shared-bccc4a0e530f005d)
 error: test failed, to rerun pass `-p apalis-core --test regression_shared`

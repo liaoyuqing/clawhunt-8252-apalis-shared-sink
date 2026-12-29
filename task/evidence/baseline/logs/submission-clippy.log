@@ -1,3 +1,3 @@
 apalis-core/src/worker/mod.rs:567:61: warning: this can be `std::io::Error::other(_)`
 warning: `apalis-core` (lib test) generated 1 warning (run `cargo clippy --fix --lib -p apalis-core --tests` to apply 1 suggestion)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.66s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.13s

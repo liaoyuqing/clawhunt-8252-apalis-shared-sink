@@ -1,11 +1,11 @@
 
 running 23 tests
+test macros::tests::test_explicit_true_flag ... ok
 test macros::tests::test_explicit_false_flag ... ok
 test worker::ext::circuit_breaker::service::tests::test_circuit_breaker_config ... ok
-test macros::tests::test_explicit_true_flag ... ok
 test task::metadata::tests::tracing_context_keeps_explicit_fields ... ok
-test macros::tests::test_clean_table_structure_with_example_flags ... ok
 test task::extensions::test_extensions ... ok
+test macros::tests::test_clean_table_structure_with_example_flags ... ok
 test worker::ext::circuit_breaker::service::tests::test_circuit_states ... ok
 test worker::context::tests::test_worker_state_transitions ... ok
 test monitor::tests::shutdown_wakes_idle_workers ... ok
@@ -24,12 +24,8 @@ test monitor::tests::test_monitor_run ... ok
 test backend::ext::poll_strategy::tests::custom_strategy_backend ... ok
 test worker::ext::long_running::tests::basic_worker ... ok
 
-test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.06s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.05s
 
-   Compiling serde_core v1.0.229
-   Compiling serde v1.0.229
-   Compiling uuid v1.28.0
-   Compiling ulid v3.0.0
    Compiling apalis-core v1.0.0 (/work/apalis-core)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 22.29s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.51s
      Running unittests src/lib.rs (/target/debug/deps/apalis_core-c7778ba15b118ed0)

@@ -102,6 +102,6 @@ failures:
 test result: FAILED. 4 passed; 12 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
    Compiling apalis-core v1.0.0 (/work/apalis-core)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.29s
      Running tests/zz_hidden_shared_sink.rs (/target/debug/deps/zz_hidden_shared_sink-ea244632e857260f)
 error: test failed, to rerun pass `-p apalis-core --test zz_hidden_shared_sink`

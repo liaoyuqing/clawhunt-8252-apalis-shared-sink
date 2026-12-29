@@ -80,3 +80,6 @@ counts, calibration scores, model trial and anti-cheat checks).
   unmodified.
 - No real production data, personal data, credentials or paid content are used; the bug and its tests run
   entirely in memory.
+- The upstream `--lib` suite has one timing-sensitive test (`monitor::tests::test_monitor_run`) that was observed
+  to fail once under heavy parallel load. `tools/grade.py` and `tests/test.sh` retry the existing-suite run once
+  before counting a failure.

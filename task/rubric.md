@@ -17,6 +17,9 @@ to 0 when the submission does not improve behaviour over the buggy baseline.
   the reference fix.
 - `cargo fmt -p apalis-core -- --check` and `cargo clippy -p apalis-core --all-features --tests`: clean for the baseline
   and the reference fix.
+- The upstream `--lib` suite contains one timing-sensitive test (`monitor::tests::test_monitor_run`) that failed once
+  in a probe run under heavy load and passed on every regular run. Both `tools/grade.py` and `tests/test.sh` retry
+  the existing-suite run **once** on failure; only a second consecutive failure counts as a failure (blocking B4).
 - The full measurements and raw logs are in `evidence/` (`baseline/`, `ref/`, `calibration/`, `mutants-results.json`).
 
 ## 1. Code quality - 40 points

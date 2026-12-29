@@ -1,25 +1,4 @@
-    Checking libc v0.2.190
-   Compiling serde_core v1.0.229
-    Checking futures-util v0.3.34
-    Checking getrandom v0.4.3
-    Checking errno v0.3.14
-    Checking signal-hook-registry v1.4.8
-    Checking mio v1.2.4
-    Checking tokio v1.53.2
-    Checking rand v0.10.3
-    Checking uuid v1.28.0
-    Checking parking_lot_core v0.9.12
-    Checking serde v1.0.229
-    Checking num-traits v0.2.19
-    Checking crossbeam-utils v0.8.23
-    Checking hdrhistogram v7.6.0
-    Checking dashmap v6.2.1
-    Checking thiserror v2.0.21
-    Checking ulid v3.0.0
-    Checking pin-project v1.1.13
-    Checking tokio-util v0.7.20
     Checking apalis-core v1.0.0 (/work/apalis-core)
-    Checking tower v0.5.3
 apalis-core/src/worker/mod.rs:567:61: warning: this can be `std::io::Error::other(_)`
 warning: `apalis-core` (lib test) generated 1 warning (run `cargo clippy --fix --lib -p apalis-core --tests` to apply 1 suggestion)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 35.72s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 22.40s

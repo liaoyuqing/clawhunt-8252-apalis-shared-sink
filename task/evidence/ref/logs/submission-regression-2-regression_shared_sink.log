@@ -12,5 +12,5 @@ test flush_propagates_buffer_drain_error ... ok
 
 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.89s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.16s
      Running tests/regression_shared_sink.rs (/target/debug/deps/regression_shared_sink-910e4ebac22bda07)
